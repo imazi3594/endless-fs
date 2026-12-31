@@ -1141,8 +1141,8 @@
 
         const keys = [
           'laser', 'bullet', 'gun', 'missile',
-          'explosion', 'explosion_big', 'hit', 'ab_boom',
-          'engine_loop', 'ab_loop', 'alien_loop', 'alien_loop2', 'warning', 'powerup'
+          'explosion', 'explosion_big', 'hit',
+          'engine_loop', 'ab_loop', 'alien_loop', 'alien_loop2', 'powerup'
         ];
         const exts = ['mp3', 'ogg', 'wav'];
         const loadOne = async (key) => {
@@ -1454,9 +1454,6 @@
           if (this.engineSampleGain) this.engineSampleGain.gain.setTargetAtTime(0.0001, t, 0.08);
           if (this.abSampleGain) this.abSampleGain.gain.setTargetAtTime(0.0001, t, 0.08);
           return;
-        }
-        if (boosting && !this.wasBoosting) {
-          this.playAfterburnerIgnition();
         }
         this.wasBoosting = !!boosting;
 
@@ -1794,15 +1791,6 @@
       }
       playMissileWarning(dist) {
         if (this.muted || !this.ctx) return;
-        const nowWarn = this.ctx.currentTime;
-        const wBuf = this.samples['warning'];
-        if (wBuf) {
-          const baseInt = dist < 120 ? 0.35 : (dist < 240 ? 0.55 : 0.85);
-          const safeInt = Math.max(baseInt, Math.min(2.2, wBuf.duration * 0.88));
-          if (nowWarn - this.lastWarningBeep < safeInt) return;
-          this.lastWarningBeep = nowWarn;
-          if (this._playSample('warning', 0.48, dist < 120 ? 1.14 : 1.0, 0)) return;
-        }
         const now = performance.now();
         // Faster urgent cockpit beeps as the enemy missile closes in!
         const interval = dist < 130 ? 110 : (dist < 260 ? 190 : 320);
@@ -3169,6 +3157,8 @@
         maxSpeed: 98,
         maxTurnRate: 1.35, // Limited turn rate: Afterburner (75) + perpendicular/vertical pull breaks lock!
         lostLock: false,
+        hp: 20, // Takes ~2 standard laser hits (or 1 upgraded bolt) with a tight hitbox
+        hitRadius: 3.4, // Tighter than fighter hitbox (7.8) so shooting down missiles is a real skill shot
         dmg: 36,
         life: 6.5,
         trailAcc: 0
@@ -3947,6 +3937,7 @@
       for (let i = state.lasers.length - 1; i >= 0; i--) {
         const l = state.lasers[i];
         l.life -= dt;
+        tmpV3.copy(l.pos); // Previous bolt position for swept collision against fast missiles
         l.pos.addScaledVector(l.vel, dt);
         l.mesh.position.copy(l.pos);
 
@@ -3958,6 +3949,36 @@
               damageEnemy(e, l.dmg, l.pos);
               hit = true;
               break;
+            }
+          }
+          // Intercept incoming enemy missiles (tight hitbox + swept segment check so fast bolts never tunnel)
+          if (!hit) {
+            const seg = tmpV1.copy(l.pos).sub(tmpV3);
+            const segLenSq = seg.lengthSq();
+            for (let mi = state.missiles.length - 1; mi >= 0; mi--) {
+              const m = state.missiles[mi];
+              if (m.fromPlayer) continue;
+              const toM = tmpV2.copy(m.pos).sub(tmpV3);
+              const tProj = segLenSq > 0.0001 ? Math.max(0, Math.min(1, toM.dot(seg) / segLenSq)) : 0;
+              const distSq = toM.addScaledVector(seg, -tProj).lengthSq();
+              const r = m.hitRadius || 3.4;
+              if (distSq < r * r) {
+                state.shotsHit++;
+                m.hp = (m.hp !== undefined ? m.hp : 20) - l.dmg;
+                hit = true;
+                if (m.hp <= 0) {
+                  spawnExplosion(m.pos, false);
+                  scene.remove(m.mesh);
+                  state.missiles.splice(mi, 1);
+                  state.score += 120;
+                  p.scrap += Math.round(4 * p.scrapMult);
+                  showBanner('MISSILE INTERCEPTED! +120', false);
+                } else {
+                  spawnSparkBurst(m.pos, 0xffdd55, 7, 26);
+                  sfx.playHit(false);
+                }
+                break;
+              }
             }
           }
         } else {
