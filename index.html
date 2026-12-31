@@ -1086,6 +1086,8 @@
         this.samplesStarted = false;
         this.engineSampleGain = null;
         this.engineSampleSrc = null;
+        this.abSampleGain = null;
+        this.abSampleSrc = null;
         this.alienSampleVoices = [];
       }
       init() {
@@ -1109,7 +1111,7 @@
         const keys = [
           'laser', 'laser_overdrive', 'enemy_laser', 'missile',
           'explosion', 'explosion_big', 'hit', 'ab_boom',
-          'engine_loop', 'alien_loop', 'warning', 'powerup'
+          'engine_loop', 'ab_loop', 'alien_loop', 'warning', 'powerup'
         ];
         const exts = ['mp3', 'ogg', 'wav'];
         const loadOne = async (key) => {
@@ -1121,6 +1123,7 @@
               const decoded = await this.ctx.decodeAudioData(arr);
               this.samples[key] = decoded;
               if (key === 'engine_loop') this._startEngineSampleLoop(decoded);
+              if (key === 'ab_loop') this._startAbSampleLoop(decoded);
               if (key === 'alien_loop') this._startAlienSampleLoops(decoded);
               return;
             } catch (e) {
@@ -1143,6 +1146,20 @@
         src.start(t);
         this.engineSampleSrc = src;
         this.engineSampleGain = gain;
+      }
+      _startAbSampleLoop(buffer) {
+        if (!this.ctx || this.abSampleSrc) return;
+        const t = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        src.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(t);
+        this.abSampleSrc = src;
+        this.abSampleGain = gain;
       }
       _startAlienSampleLoops(buffer) {
         if (!this.ctx || this.alienSampleVoices.length > 0) return;
@@ -1367,6 +1384,7 @@
           this.roarGain.gain.setTargetAtTime(0.0001, t, 0.08);
           this.crackleGain.gain.setTargetAtTime(0.0001, t, 0.08);
           if (this.engineSampleGain) this.engineSampleGain.gain.setTargetAtTime(0.0001, t, 0.08);
+          if (this.abSampleGain) this.abSampleGain.gain.setTargetAtTime(0.0001, t, 0.08);
           return;
         }
         if (boosting && !this.wasBoosting) {
@@ -1375,13 +1393,33 @@
         this.wasBoosting = !!boosting;
 
         const ratio = Math.max(0, Math.min(1.5, speed / 50)); // 0=stop, 1=cruise(50), 1.5=afterburner(75)
-        if (this.engineSampleSrc && this.engineSampleGain) {
-          this.rumbleGain.gain.setTargetAtTime(0.0001, t, 0.08);
-          this.roarGain.gain.setTargetAtTime(0.0001, t, 0.08);
-          this.crackleGain.gain.setTargetAtTime(0.0001, t, 0.08);
-          this.engineSampleSrc.playbackRate.setTargetAtTime(0.68 + ratio * 0.42 + (boosting ? 0.28 : 0), t, 0.08);
-          this.engineSampleGain.gain.setTargetAtTime(0.04 + ratio * 0.16 + (boosting ? 0.24 : 0), t, 0.08);
-          return;
+        const hasEngSample = !!(this.engineSampleSrc && this.engineSampleGain);
+        const hasAbSample = !!(this.abSampleSrc && this.abSampleGain);
+        if (hasEngSample || hasAbSample) {
+          if (hasEngSample) {
+            // Duck normal engine slightly when dedicated ab_loop is roaring
+            const engRate = 0.68 + ratio * 0.42 + (boosting && !hasAbSample ? 0.28 : 0);
+            const engVol = boosting && hasAbSample ? 0.06 : (0.04 + ratio * 0.16 + (boosting ? 0.24 : 0));
+            this.engineSampleSrc.playbackRate.setTargetAtTime(engRate, t, 0.08);
+            this.engineSampleGain.gain.setTargetAtTime(engVol, t, 0.08);
+          }
+          if (hasAbSample) {
+            this.abSampleSrc.playbackRate.setTargetAtTime(0.95 + Math.max(0, ratio - 1) * 0.3, t, 0.07);
+            this.abSampleGain.gain.setTargetAtTime(boosting ? 0.38 : 0.0001, t, 0.07);
+          }
+          // Silence synth layers covered by external samples
+          if (hasEngSample && (!boosting || hasAbSample)) {
+            this.rumbleGain.gain.setTargetAtTime(0.0001, t, 0.08);
+            this.roarGain.gain.setTargetAtTime(0.0001, t, 0.08);
+            this.crackleGain.gain.setTargetAtTime(0.0001, t, 0.08);
+            return;
+          }
+          if (hasAbSample && boosting) {
+            this.rumbleGain.gain.setTargetAtTime(0.0001, t, 0.08);
+            this.roarGain.gain.setTargetAtTime(0.0001, t, 0.08);
+            this.crackleGain.gain.setTargetAtTime(0.0001, t, 0.08);
+            return;
+          }
         }
         // Deep rocket rumble scales strongly with thrust
         this.rumbleFilter.frequency.setTargetAtTime(75 + ratio * 95 + (boosting ? 130 : 0), t, 0.09);
