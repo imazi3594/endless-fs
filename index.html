@@ -855,6 +855,7 @@
             <button id="btn-autotgt" class="hud-btn active" title="Auto-Target Closest to Center">AUTO TGT: ON</button>
             <button id="btn-cam" class="hud-btn" title="Toggle Camera">CAM: 3RD</button>
             <button id="btn-full" class="hud-btn" title="Toggle Fullscreen">FULL</button>
+            <button id="btn-bgm" class="hud-btn active" title="Toggle Music">BGM: ON</button>
             <button id="btn-mute" class="hud-btn" title="Toggle Sound">SFX: ON</button>
             <button id="btn-pause" class="hud-btn" title="Pause (P/ESC)">PAUSE</button>
           </div>
@@ -1089,6 +1090,11 @@
         this.abSampleGain = null;
         this.abSampleSrc = null;
         this.alienSampleVoices = [];
+        this.alienSampleVoices2 = [];
+        this.titleBgmEl = null;
+        this.bgmEl = null;
+        this.bgmMuted = false;
+        this._bgmPendingGesture = false;
       }
       init() {
         if (!this.ctx) {
@@ -1101,17 +1107,42 @@
         if (this.ctx && !this.rocketReady) {
           this._setupRocketThruster();
         }
+        this._bgmPendingGesture = false;
+        this._ensureBgmElements();
         if (this.ctx && !this.samplesStarted) {
           this.samplesStarted = true;
           this._loadExternalSamples();
         }
       }
+      _ensureBgmElements() {
+        if (!window.location || !/^https?:$/i.test(window.location.protocol)) return;
+        if (!this.titleBgmEl) {
+          try {
+            const titleBgm = new Audio('./sfx/opening.mp3');
+            titleBgm.loop = true;
+            titleBgm.volume = 0.42;
+            titleBgm.preload = 'auto';
+            this.titleBgmEl = titleBgm;
+          } catch (e) {}
+        }
+        if (!this.bgmEl) {
+          try {
+            const bgm = new Audio('./sfx/space_bgm.mp3');
+            bgm.loop = true;
+            bgm.volume = 0.34;
+            bgm.preload = 'auto';
+            this.bgmEl = bgm;
+          } catch (e) {}
+        }
+      }
       _loadExternalSamples() {
         if (!window.location || !/^https?:$/i.test(window.location.protocol)) return;
+        this._ensureBgmElements();
+
         const keys = [
-          'laser', 'laser_overdrive', 'enemy_laser', 'missile',
+          'laser', 'bullet', 'gun', 'missile',
           'explosion', 'explosion_big', 'hit', 'ab_boom',
-          'engine_loop', 'ab_loop', 'alien_loop', 'warning', 'powerup'
+          'engine_loop', 'ab_loop', 'alien_loop', 'alien_loop2', 'warning', 'powerup'
         ];
         const exts = ['mp3', 'ogg', 'wav'];
         const loadOne = async (key) => {
@@ -1124,7 +1155,8 @@
               this.samples[key] = decoded;
               if (key === 'engine_loop') this._startEngineSampleLoop(decoded);
               if (key === 'ab_loop') this._startAbSampleLoop(decoded);
-              if (key === 'alien_loop') this._startAlienSampleLoops(decoded);
+              if (key === 'alien_loop') this._startAlienSampleLoops(decoded, false);
+              if (key === 'alien_loop2') this._startAlienSampleLoops(decoded, true);
               return;
             } catch (e) {
               // Ignore missing file or unsupported format and try next extension
@@ -1161,8 +1193,9 @@
         this.abSampleSrc = src;
         this.abSampleGain = gain;
       }
-      _startAlienSampleLoops(buffer) {
-        if (!this.ctx || this.alienSampleVoices.length > 0) return;
+      _startAlienSampleLoops(buffer, isSecondary) {
+        const targetList = isSecondary ? this.alienSampleVoices2 : this.alienSampleVoices;
+        if (!this.ctx || targetList.length > 0) return;
         const t = this.ctx.currentTime;
         for (let i = 0; i < 3; i++) {
           const src = this.ctx.createBufferSource();
@@ -1183,7 +1216,42 @@
             gain.connect(this.ctx.destination);
           }
           src.start(t);
-          this.alienSampleVoices.push({ src, filter, gain, panner });
+          targetList.push({ src, filter, gain, panner });
+        }
+      }
+      updateBgm(mode) {
+        this._ensureBgmElements();
+        const mutedAll = this.muted || this.bgmMuted;
+        if (mutedAll) {
+          if (this.titleBgmEl && !this.titleBgmEl.paused) this.titleBgmEl.pause();
+          if (this.bgmEl && !this.bgmEl.paused) this.bgmEl.pause();
+          return;
+        }
+        if (mode === 'menu') {
+          if (this.bgmEl && !this.bgmEl.paused) {
+            this.bgmEl.pause();
+            try { this.bgmEl.currentTime = 0; } catch (e) {}
+          }
+          if (this.titleBgmEl) {
+            this.titleBgmEl.volume += (0.42 - this.titleBgmEl.volume) * 0.12;
+            if (this.titleBgmEl.paused && !this._bgmPendingGesture) {
+              const p = this.titleBgmEl.play();
+              if (p && p.catch) p.catch(() => { this._bgmPendingGesture = true; });
+            }
+          }
+        } else {
+          if (this.titleBgmEl && !this.titleBgmEl.paused) {
+            this.titleBgmEl.pause();
+            try { this.titleBgmEl.currentTime = 0; } catch (e) {}
+          }
+          if (this.bgmEl) {
+            const targetVol = mode === 'playing' ? 0.34 : (mode === 'paused' ? 0.12 : 0.16);
+            this.bgmEl.volume += (targetVol - this.bgmEl.volume) * 0.12;
+            if (this.bgmEl.paused && (mode === 'playing' || mode === 'dying' || mode === 'gameover') && !this._bgmPendingGesture) {
+              const p = this.bgmEl.play();
+              if (p && p.catch) p.catch(() => { this._bgmPendingGesture = true; });
+            }
+          }
         }
       }
       _playSample(key, vol, rate, panVal) {
@@ -1436,10 +1504,13 @@
       updateAlienEngines(enemies, playerPos, playerVel, playerAimQuat, active) {
         if (!this.ctx || !this.rocketReady || this.alienVoices.length === 0) return;
         const t = this.ctx.currentTime;
-        const useSampleAlien = this.alienSampleVoices.length > 0;
+        const hasAlien1 = this.alienSampleVoices.length > 0;
+        const hasAlien2 = this.alienSampleVoices2.length > 0;
+        const useSampleAlien = hasAlien1 || hasAlien2;
         if (!active || this.muted || !enemies || enemies.length === 0) {
           for (const v of this.alienVoices) v.gain.gain.setTargetAtTime(0.0001, t, 0.08);
           for (const sv of this.alienSampleVoices) sv.gain.gain.setTargetAtTime(0.0001, t, 0.08);
+          for (const sv of this.alienSampleVoices2) sv.gain.gain.setTargetAtTime(0.0001, t, 0.08);
           return;
         }
         if (useSampleAlien) {
@@ -1456,8 +1527,9 @@
         for (let i = 0; i < this.alienVoices.length; i++) {
           const item = nearest[i];
           if (!item) {
-            if (useSampleAlien) this.alienSampleVoices[i].gain.gain.setTargetAtTime(0.0001, t, 0.08);
-            else this.alienVoices[i].gain.gain.setTargetAtTime(0.0001, t, 0.08);
+            if (hasAlien1) this.alienSampleVoices[i].gain.gain.setTargetAtTime(0.0001, t, 0.08);
+            if (hasAlien2) this.alienSampleVoices2[i].gain.gain.setTargetAtTime(0.0001, t, 0.08);
+            if (!useSampleAlien) this.alienVoices[i].gain.gain.setTargetAtTime(0.0001, t, 0.08);
             continue;
           }
           const e = item.e;
@@ -1473,9 +1545,13 @@
           const classBoost = e.type === 'corvette' ? 1.4 : 1.0;
 
           if (useSampleAlien) {
-            const sv = this.alienSampleVoices[i];
+            // Agile interceptors prefer alien_loop2; heavy bombers/corvettes prefer alien_loop
+            const pickSecondary = (e.type === 'interceptor' && hasAlien2) || !hasAlien1;
+            const sv = pickSecondary ? this.alienSampleVoices2[i] : this.alienSampleVoices[i];
+            const otherSv = pickSecondary ? (hasAlien1 ? this.alienSampleVoices[i] : null) : (hasAlien2 ? this.alienSampleVoices2[i] : null);
+            if (otherSv) otherSv.gain.gain.setTargetAtTime(0.0001, t, 0.08);
             if (sv.panner) sv.panner.pan.setTargetAtTime(pan, t, 0.05);
-            const classRate = e.type === 'corvette' ? 0.62 : (e.type === 'bomber' ? 0.85 : 1.12);
+            const classRate = e.type === 'corvette' ? 0.72 : (e.type === 'bomber' ? 0.92 : 1.08);
             sv.src.playbackRate.setTargetAtTime(classRate * doppler, t, 0.06);
             sv.filter.frequency.setTargetAtTime((loc.z > 0 ? 1400 : 4800), t, 0.06);
             const vol = Math.min(0.32, prox * 0.28 * classBoost);
@@ -1497,9 +1573,8 @@
       }
       playLaser(isOverdrive) {
         if (this.muted || !this.ctx) return;
-        const rate = (isOverdrive ? 1.12 : 1.0) * (0.94 + Math.random() * 0.12);
-        if (isOverdrive && this._playSample('laser_overdrive', 0.45, rate, 0)) return;
-        if (this._playSample('laser', 0.42, rate, 0)) return;
+        const rate = (isOverdrive ? 1.08 : 1.0) * (0.94 + Math.random() * 0.12);
+        if (this._playSample('laser', isOverdrive ? 0.46 : 0.42, rate, 0)) return;
         const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -1513,9 +1588,15 @@
         osc.start(t);
         osc.stop(t + 0.1);
       }
+      // Reserved for future Gatling gun weapon (bullet.mp3)
+      playGatling() {
+        if (this.muted || !this.ctx) return;
+        if (this._playSample('bullet', 0.42, 0.94 + Math.random() * 0.12, 0)) return;
+        this.playLaser(false);
+      }
       playEnemyLaser() {
         if (this.muted || !this.ctx) return;
-        if (this._playSample('enemy_laser', 0.24, 0.92 + Math.random() * 0.16, 0)) return;
+        if (this._playSample('laser', 0.24, 0.78 + Math.random() * 0.12, 0)) return;
         const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -1714,10 +1795,13 @@
       playMissileWarning(dist) {
         if (this.muted || !this.ctx) return;
         const nowWarn = this.ctx.currentTime;
-        const warnInt = dist < 120 ? 0.22 : (dist < 240 ? 0.38 : 0.62);
-        if (this.samples['warning'] && nowWarn - this.lastWarningBeep >= warnInt) {
+        const wBuf = this.samples['warning'];
+        if (wBuf) {
+          const baseInt = dist < 120 ? 0.35 : (dist < 240 ? 0.55 : 0.85);
+          const safeInt = Math.max(baseInt, Math.min(2.2, wBuf.duration * 0.88));
+          if (nowWarn - this.lastWarningBeep < safeInt) return;
           this.lastWarningBeep = nowWarn;
-          if (this._playSample('warning', 0.45, dist < 120 ? 1.18 : 1.0, 0)) return;
+          if (this._playSample('warning', 0.48, dist < 120 ? 1.14 : 1.0, 0)) return;
         }
         const now = performance.now();
         // Faster urgent cockpit beeps as the enemy missile closes in!
@@ -2625,6 +2709,14 @@
         }
       } catch (e) {}
     });
+    document.getElementById('btn-bgm').addEventListener('click', () => {
+      sfx.bgmMuted = !sfx.bgmMuted;
+      sfx._bgmPendingGesture = false;
+      const btn = document.getElementById('btn-bgm');
+      btn.textContent = sfx.bgmMuted ? 'BGM: OFF' : 'BGM: ON';
+      btn.classList.toggle('active', !sfx.bgmMuted);
+      sfx.updateBgm(state.mode);
+    });
     document.getElementById('btn-mute').addEventListener('click', toggleMute);
     document.getElementById('btn-pause').addEventListener('click', () => setPaused(state.mode === 'playing'));
     document.getElementById('btn-launch').addEventListener('click', () => { sfx.init(); startNewGame(); });
@@ -2831,6 +2923,7 @@
       goModal.classList.add('hidden');
       goModal.classList.remove('revealed');
 
+      sfx.updateBgm('playing');
       spawnWave(1);
     }
 
@@ -4655,6 +4748,7 @@
         sfx.updateAlienEngines([], state.player.pos, state.player.vel, state.player.aimQuat, false);
       }
 
+      sfx.updateBgm(state.mode);
       renderer.render(scene, camera);
       drawCenterHud();
       drawRadar();
@@ -4663,6 +4757,17 @@
     window.onload = function () {
       document.getElementById('start-highscore').textContent = state.bestScore.toLocaleString();
       handleResize();
+      sfx._ensureBgmElements();
+      sfx.updateBgm(state.mode);
+      const unlockTitleAudio = () => {
+        sfx._bgmPendingGesture = false;
+        sfx.init();
+        sfx.updateBgm(state.mode);
+        window.removeEventListener('pointerdown', unlockTitleAudio);
+        window.removeEventListener('keydown', unlockTitleAudio);
+      };
+      window.addEventListener('pointerdown', unlockTitleAudio, { passive: true });
+      window.addEventListener('keydown', unlockTitleAudio, { passive: true });
       if (rafId) cancelAnimationFrame(rafId);
       lastTime = performance.now();
       rafId = requestAnimationFrame(animate);
