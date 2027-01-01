@@ -677,6 +677,25 @@
       display: flex;
     }
 
+    #gradius-detail.pending {
+      border-color: rgba(57, 255, 90, 0.36);
+      box-shadow: 0 0 8px rgba(57, 255, 90, 0.14);
+      color: #c8e6d0;
+    }
+
+    #gradius-detail.pending .gd-key {
+      border-color: rgba(57, 255, 90, 0.45);
+      color: #7ee89a;
+    }
+
+    #gradius-detail.pending .gd-title {
+      color: #d6f5de;
+    }
+
+    #gradius-detail.pending .gd-desc {
+      color: #8ccca0;
+    }
+
     #gradius-detail.weapon {
       border-color: rgba(255, 119, 238, 0.85);
       box-shadow: 0 0 14px rgba(255, 119, 238, 0.38);
@@ -1094,11 +1113,21 @@
       flex-direction: column;
       gap: 5px;
     }
-    .fs-slot-btn:hover {
+    .fs-slot-btn:hover:not(:disabled) {
       border-color: #3ee8ff;
       background: rgba(14, 38, 32, 0.95);
       box-shadow: 0 0 12px rgba(62,232,255,0.2);
     }
+    .fs-slot-btn.locked-slot,
+    .fs-slot-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      border-style: dashed;
+      border-color: rgba(255, 90, 90, 0.4);
+      background: repeating-linear-gradient(-45deg, rgba(20,10,10,0.75) 0 6px, rgba(8,14,12,0.8) 6px 12px);
+    }
+    .fs-slot-btn.locked-slot .fs-slot-name { color: #ff7777; }
+    .weapon-line.na { opacity: 0.38; }
     .fs-slot-btn.active {
       border-color: #39ff5a;
       background: rgba(18, 48, 30, 0.95);
@@ -1412,17 +1441,17 @@
           <span class="gradius-scrap-val" id="scrap-val">0</span>
           <span class="gradius-rank" id="gradius-rank">MK I</span>
         </div>
-        <div class="g-slot" id="g-slot-0"><div class="g-slot-cost">45</div><div class="g-slot-name">MAX SPD+</div></div>
-        <div class="g-slot" id="g-slot-1"><div class="g-slot-cost">100</div><div class="g-slot-name">WPN DMG+</div></div>
-        <div class="g-slot" id="g-slot-2"><div class="g-slot-cost">165</div><div class="g-slot-name">MSL DMG+</div></div>
-        <div class="g-slot" id="g-slot-3"><div class="g-slot-cost">245</div><div class="g-slot-name">SHD MAX+</div></div>
-        <div class="g-slot" id="g-slot-4"><div class="g-slot-cost">350</div><div class="g-slot-name">+1 DRONE</div></div>
+        <div class="g-slot" id="g-slot-0"><div class="g-slot-cost">30</div><div class="g-slot-name">MAX SPD+</div></div>
+        <div class="g-slot" id="g-slot-1"><div class="g-slot-cost">65</div><div class="g-slot-name">WPN DMG+</div></div>
+        <div class="g-slot" id="g-slot-2"><div class="g-slot-cost">110</div><div class="g-slot-name">ORD DMG+</div></div>
+        <div class="g-slot" id="g-slot-3"><div class="g-slot-cost">165</div><div class="g-slot-name">SHD MAX+</div></div>
+        <div class="g-slot" id="g-slot-4"><div class="g-slot-cost">235</div><div class="g-slot-name">+1 DRONE</div></div>
       </div>
       <div id="gradius-detail">
-        <span class="gd-key">SPACE</span>
-        <span class="gd-title" id="gd-title">MAX SPD+</span>
+        <span class="gd-key" id="gd-key">SPACE</span>
+        <span class="gd-title" id="gd-title">MAXIMUM SPEED</span>
         <span class="gd-sep">//</span>
-        <span class="gd-desc" id="gd-desc">Max Speed +9%</span>
+        <span class="gd-desc" id="gd-desc">Maximum Speed +5%</span>
       </div>
 
       <div class="hud-bottom">
@@ -1503,8 +1532,8 @@
         </div>
         <div class="controls-grid">
           <div class="ctrl-item"><span>FPS 瞄準轉向</span><span class="ctrl-key">滑鼠移動</span></div>
-          <div class="ctrl-item"><span>主武1連射 / 追蹤導彈</span><span class="ctrl-key">左鍵按實 / 單擊</span></div>
-          <div class="ctrl-item"><span>主武2重砲 / 反艦重彈</span><span class="ctrl-key">右鍵按實 / 單擊</span></div>
+          <div class="ctrl-item"><span>L1 能量破盾 / L2 追蹤飛彈</span><span class="ctrl-key">左鍵按實 / 單擊</span></div>
+          <div class="ctrl-item"><span>R1 實彈破甲 / R2 反艦炸彈</span><span class="ctrl-key">右鍵按實 / 單擊</span></div>
           <div class="ctrl-item"><span>衝刺 / 減速（放開均速）</span><span class="ctrl-key">W / S</span></div>
           <div class="ctrl-item"><span>左右高速側移</span><span class="ctrl-key">A / D</span></div>
           <div class="ctrl-item"><span>機身側滾（Banking）</span><span class="ctrl-key">Q / E</span></div>
@@ -1557,7 +1586,10 @@
             <div class="modal-tag" style="margin-bottom:2px;color:#3ee8ff;">ALLIED CARRIER // WEAPON & SHIP LOADOUT</div>
             <div class="modal-title" style="font-size:19px;margin:0;">機庫整裝與任務簡報</div>
           </div>
-          <div class="hangar-credits">CREDITS: <span id="hangar-cr-val">0</span> CR</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div id="hangar-scrap-badge" class="hangar-credits" style="display:none;color:#39ff5a;background:rgba(57,255,90,0.12);border-color:rgba(57,255,90,0.45);">SCRAP: <span id="hangar-scrap-val">0</span></div>
+            <div class="hangar-credits">CREDITS: <span id="hangar-cr-val">0</span> CR</div>
+          </div>
         </div>
 
         <div id="debrief-strip" class="debrief-strip"></div>
@@ -1580,12 +1612,12 @@
             <div class="fs-wing-col">
               <div class="fs-wing-hdr">LMB // 左鍵武器</div>
               <button id="fs-slot-p1" class="fs-slot-btn" data-slot="p1">
-                <div class="fs-slot-top"><span>[L·HOLD] PRIMARY 1</span><span class="fs-slot-ammo">INF</span></div>
+                <div class="fs-slot-top"><span>L1 能量破盾</span><span class="fs-slot-ammo" id="fs-ammo-p1">SHD++</span></div>
                 <div class="fs-slot-svg" id="fs-svg-p1"></div>
-                <div class="fs-slot-name" id="fs-name-p1">AVENGER TWIN</div>
+                <div class="fs-slot-name" id="fs-name-p1">AVENGER PULSE</div>
               </button>
               <button id="fs-slot-s1" class="fs-slot-btn" data-slot="s1">
-                <div class="fs-slot-top"><span>[L·TAP] MISSILE</span><span class="fs-slot-ammo" id="fs-ammo-s1">24</span></div>
+                <div class="fs-slot-top"><span>L2 追蹤飛彈</span><span class="fs-slot-ammo" id="fs-ammo-s1">20</span></div>
                 <div class="fs-slot-svg" id="fs-svg-s1"></div>
                 <div class="fs-slot-name" id="fs-name-s1">FURY HOMING</div>
               </button>
@@ -1602,12 +1634,12 @@
             <div class="fs-wing-col">
               <div class="fs-wing-hdr">RMB // 右鍵武器</div>
               <button id="fs-slot-p2" class="fs-slot-btn" data-slot="p2">
-                <div class="fs-slot-top"><span>[R·HOLD] PRIMARY 2</span><span class="fs-slot-ammo">INF</span></div>
+                <div class="fs-slot-top"><span>R1 實彈破甲</span><span class="fs-slot-ammo" id="fs-ammo-p2">HULL++</span></div>
                 <div class="fs-slot-svg" id="fs-svg-p2"></div>
-                <div class="fs-slot-name" id="fs-name-p2">PROMETHEUS HVY</div>
+                <div class="fs-slot-name" id="fs-name-p2">VULCAN AUTOCANNON</div>
               </button>
               <button id="fs-slot-s2" class="fs-slot-btn" data-slot="s2">
-                <div class="fs-slot-top"><span>[R·TAP] BOMB/TORP</span><span class="fs-slot-ammo" id="fs-ammo-s2">8</span></div>
+                <div class="fs-slot-top"><span>R2 反艦炸彈</span><span class="fs-slot-ammo" id="fs-ammo-s2">6</span></div>
                 <div class="fs-slot-svg" id="fs-svg-s2"></div>
                 <div class="fs-slot-name" id="fs-name-s2">CYCLOPS BOMB</div>
               </button>
@@ -1648,7 +1680,7 @@
         </div>
 
         <div class="hangar-note">
-          💡 點擊中間戰機切換機體、點擊兩旁武器槽配置左／右鍵武器。任務表現獲得嘅 <strong>CR</strong> 永久解鎖機體與武器；單場性能強化須進場收集 <strong>SCRAP</strong> 按 SPACE 啟動。
+          💡 點擊中間戰機切換機體、點擊兩旁武器槽配置左／右鍵武器。<strong>CR</strong> 永久解鎖機體與武器；場內收集嘅 <strong>SCRAP</strong> 與強化會帶去下一個任務，直至陣亡開新局先清空。
         </div>
 
         <div style="display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
@@ -2762,13 +2794,13 @@
         if (this.muted || !this.ctx) return;
         const t = this.ctx.currentTime;
         const sr = this.ctx.sampleRate;
-        const att = (typeof distMult === 'number' && isFinite(distMult)) ? Math.max(0.18, Math.min(1.0, distMult)) : 1.0;
+        const att = (typeof distMult === 'number' && isFinite(distMult)) ? Math.max(0.025, Math.min(1.0, distMult)) : 1.0;
         const expRate = (big ? 0.85 : 1.0) * (0.92 + Math.random() * 0.16);
-        if (big && this._playSample('explosion_big', 0.82 * att, expRate, panVal)) return;
-        if (this._playSample('explosion', (big ? 0.78 : 0.58) * att, expRate, panVal)) return;
+        if (big && this._playSample('explosion_big', 0.56 * att, expRate, panVal)) return;
+        if (this._playSample('explosion', (big ? 0.54 : 0.44) * att, expRate, panVal)) return;
 
-        // Classic crisp Web Audio explosion fallback (for Canvas preview / offline)
-        const dur = big ? 0.95 : 0.48;
+        // Classic crisp Web Audio explosion fallback (volume & high-freq cutoff scale naturally with distance)
+        const dur = big ? 0.88 : 0.46;
         const bufSize = Math.floor(sr * dur);
         const buf = this.ctx.createBuffer(1, bufSize, sr);
         const data = buf.getChannelData(0);
@@ -2779,18 +2811,19 @@
         src.buffer = buf;
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(big ? 720 : 950, t);
-        filter.frequency.exponentialRampToValueAtTime(75, t + dur);
+        const distCutoff = 0.30 + 0.70 * att; // Distant blasts sound naturally muffled
+        filter.frequency.setValueAtTime((big ? 680 : 920) * distCutoff, t);
+        filter.frequency.exponentialRampToValueAtTime(65, t + dur);
         const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime((big ? 0.42 : 0.28) * att, t);
+        gain.gain.setValueAtTime((big ? 0.27 : 0.22) * att, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
 
         const osc = this.ctx.createOscillator();
         const oGain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(big ? 115 : 140, t);
+        osc.frequency.setValueAtTime(big ? 110 : 138, t);
         osc.frequency.exponentialRampToValueAtTime(26, t + dur * 0.75);
-        oGain.gain.setValueAtTime((big ? 0.36 : 0.22) * att, t);
+        oGain.gain.setValueAtTime((big ? 0.22 : 0.16) * att, t);
         oGain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.75);
 
         if (this.ctx.createStereoPanner && typeof panVal === 'number' && isFinite(panVal)) {
@@ -2828,17 +2861,48 @@
         // 4-tier layered hit feedback + consecutive hit pitch climb!
         const climb = Math.min(0.36, streak * 0.035);
         if (kind === 'shield') {
+          // Crisp glassy energy-shield deflection ping + electric shimmer (no bass thud)
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(1420 * (1 + climb * 0.6), t);
-          osc.frequency.exponentialRampToValueAtTime(760 * (1 + climb * 0.4), t + 0.065);
-          gain.gain.setValueAtTime(0.09, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1880 * (1 + climb * 0.55), t);
+          osc.frequency.exponentialRampToValueAtTime(1160 * (1 + climb * 0.35), t + 0.088);
+          gain.gain.setValueAtTime(0.135, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.092);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(t);
-          osc.stop(t + 0.075);
+          osc.stop(t + 0.096);
+
+          const shim = this.ctx.createOscillator();
+          const shimG = this.ctx.createGain();
+          shim.type = 'triangle';
+          shim.frequency.setValueAtTime(2840 * (1 + climb * 0.45), t);
+          shim.frequency.exponentialRampToValueAtTime(1920 * (1 + climb * 0.3), t + 0.072);
+          shimG.gain.setValueAtTime(0.072, t);
+          shimG.gain.exponentialRampToValueAtTime(0.001, t + 0.076);
+          shim.connect(shimG);
+          shimG.connect(this.ctx.destination);
+          shim.start(t);
+          shim.stop(t + 0.08);
+
+          // High-pass electric static zip
+          const zLen = Math.floor(this.ctx.sampleRate * 0.045);
+          const zBuf = this.ctx.createBuffer(1, zLen, this.ctx.sampleRate);
+          const zData = zBuf.getChannelData(0);
+          for (let i = 0; i < zLen; i++) zData[i] = (Math.random() * 2 - 1) * (1 - i / zLen);
+          const zSrc = this.ctx.createBufferSource();
+          zSrc.buffer = zBuf;
+          const zFlt = this.ctx.createBiquadFilter();
+          zFlt.type = 'highpass';
+          zFlt.frequency.setValueAtTime(3600, t);
+          const zGain = this.ctx.createGain();
+          zGain.gain.setValueAtTime(0.065, t);
+          zGain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          zSrc.connect(zFlt);
+          zFlt.connect(zGain);
+          zGain.connect(this.ctx.destination);
+          zSrc.start(t);
         } else if (kind === 'shieldBreak') {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -2893,29 +2957,55 @@
           chime.start(t);
           chime.stop(t + 0.21);
         } else {
+          // Heavy metallic armor thud + crunch (unmistakably lower & punchier than shield ping)
           const thud = this.ctx.createOscillator();
+          const thudFlt = this.ctx.createBiquadFilter();
           const thudG = this.ctx.createGain();
-          thud.type = 'triangle';
-          thud.frequency.setValueAtTime(290 * (1 + climb * 0.45), t);
-          thud.frequency.exponentialRampToValueAtTime(105, t + 0.055);
-          thudG.gain.setValueAtTime(0.13, t);
-          thudG.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-          thud.connect(thudG);
+          thud.type = 'sawtooth';
+          thud.frequency.setValueAtTime(235 * (1 + climb * 0.3), t);
+          thud.frequency.exponentialRampToValueAtTime(62, t + 0.082);
+          thudFlt.type = 'lowpass';
+          thudFlt.frequency.setValueAtTime(520, t);
+          thudFlt.frequency.exponentialRampToValueAtTime(140, t + 0.082);
+          thudG.gain.setValueAtTime(0.21, t);
+          thudG.gain.exponentialRampToValueAtTime(0.001, t + 0.088);
+          thud.connect(thudFlt);
+          thudFlt.connect(thudG);
           thudG.connect(this.ctx.destination);
           thud.start(t);
-          thud.stop(t + 0.065);
+          thud.stop(t + 0.092);
 
-          const tick = this.ctx.createOscillator();
-          const tickG = this.ctx.createGain();
-          tick.type = 'square';
-          tick.frequency.setValueAtTime(1580 * (1 + climb), t);
-          tick.frequency.exponentialRampToValueAtTime(840 * (1 + climb * 0.5), t + 0.032);
-          tickG.gain.setValueAtTime(0.048, t);
-          tickG.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
-          tick.connect(tickG);
-          tickG.connect(this.ctx.destination);
-          tick.start(t);
-          tick.stop(t + 0.04);
+          // Metallic armor crunch burst
+          const cLen = Math.floor(this.ctx.sampleRate * 0.058);
+          const cBuf = this.ctx.createBuffer(1, cLen, this.ctx.sampleRate);
+          const cData = cBuf.getChannelData(0);
+          for (let i = 0; i < cLen; i++) cData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / cLen, 1.4);
+          const cSrc = this.ctx.createBufferSource();
+          cSrc.buffer = cBuf;
+          const cFlt = this.ctx.createBiquadFilter();
+          cFlt.type = 'bandpass';
+          cFlt.frequency.setValueAtTime(920 * (1 + climb * 0.25), t);
+          cFlt.Q.setValueAtTime(1.8, t);
+          const cGain = this.ctx.createGain();
+          cGain.gain.setValueAtTime(0.16, t);
+          cGain.gain.exponentialRampToValueAtTime(0.001, t + 0.058);
+          cSrc.connect(cFlt);
+          cFlt.connect(cGain);
+          cGain.connect(this.ctx.destination);
+          cSrc.start(t);
+
+          // Dry low-mid steel clang
+          const clang = this.ctx.createOscillator();
+          const clangG = this.ctx.createGain();
+          clang.type = 'square';
+          clang.frequency.setValueAtTime(510 * (1 + climb * 0.35), t);
+          clang.frequency.exponentialRampToValueAtTime(290, t + 0.036);
+          clangG.gain.setValueAtTime(0.052, t);
+          clangG.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          clang.connect(clangG);
+          clangG.connect(this.ctx.destination);
+          clang.start(t);
+          clang.stop(t + 0.044);
         }
       }
       playImpact(heavy) {
@@ -3054,6 +3144,38 @@
           gain.connect(this.ctx.destination);
           osc.start(t + i * 0.05);
           osc.stop(t + i * 0.05 + 0.12);
+        });
+      }
+      playPowerupActivate() {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        // 1. Warm low-mid power-core surge swell
+        const swell = this.ctx.createOscillator();
+        const swellG = this.ctx.createGain();
+        swell.type = 'triangle';
+        swell.frequency.setValueAtTime(145, t);
+        swell.frequency.exponentialRampToValueAtTime(290, t + 0.24);
+        swellG.gain.setValueAtTime(0.001, t);
+        swellG.gain.linearRampToValueAtTime(0.18, t + 0.04);
+        swellG.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        swell.connect(swellG);
+        swellG.connect(this.ctx.destination);
+        swell.start(t);
+        swell.stop(t + 0.30);
+
+        // 2. Heroic rising sci-fi lock-in arpeggio chord (C5 -> E5 -> G5 -> C6)
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const st = t + i * 0.048;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i === 3 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, st);
+          gain.gain.setValueAtTime(i === 3 ? 0.14 : 0.11, st);
+          gain.gain.exponentialRampToValueAtTime(0.001, st + (i === 3 ? 0.28 : 0.14));
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(st);
+          osc.stop(st + (i === 3 ? 0.30 : 0.16));
         });
       }
     }
@@ -3228,49 +3350,60 @@
     }
 
     // ==================== SHIP CATALOG & MISSIONS ====================
+    // All 5 starfighters are balanced TACTICAL CLASSES (different hardpoints, regen & payload — NOT raw power creep; true power comes from in-game SCRAP!)
     const SHIP_CATALOG = [
       {
         id: 'apollo', name: 'GTF APOLLO', role: '均衡多用途戰機', price: 0,
-        desc: '經典均衡型太空優勢戰機，速度、火力與裝甲全面平均。',
-        cruise: 60, boost: 90, hull: 100, shield: 100,
-        missiles: 24, maxMissiles: 36, bombs: 8, maxBombs: 12,
+        desc: '全能均衡標準機：完整支援 L1 能量＋R1 實彈＋L2 飛彈＋R2 炸彈四槽配置。',
+        slots: { p1: true, p2: true, s1: true, s2: true },
+        cruise: 62, boost: 94, hull: 100, shield: 100,
+        wpnRegenMult: 1.0, abRegenMult: 1.0, shdRegenMult: 1.0,
+        missiles: 20, maxMissiles: 32, bombs: 6, maxBombs: 10,
         dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
         colors: { light: 0xd4dae2, mid: 0x9aa5b4, dark: 0x2a313c, trim: 0x53708e, glow: 0x44d8ff },
         scale: [1.0, 1.0, 1.0]
       },
       {
-        id: 'valkyrie', name: 'GTF VALKYRIE', role: '高速攔截機', price: 500,
-        desc: '極速纏鬥專家！巡航與 AB 速度大幅領先，主砲射速 +22%。',
-        cruise: 76, boost: 118, hull: 85, shield: 85,
-        missiles: 28, maxMissiles: 40, bombs: 4, maxBombs: 8,
-        dmgMult: 0.96, rofMult: 1.22, ordDmgMult: 1.0,
+        id: 'valkyrie', name: 'GTF VALKYRIE', role: '攔截機 (無R2炸彈)', price: 500,
+        desc: '高速攔截機：武器回復 +40%、引擎 AB 回復 +45%、高速纏鬥，但無法裝載 R2 炸彈。',
+        slots: { p1: true, p2: true, s1: true, s2: false },
+        cruise: 74, boost: 114, hull: 80, shield: 85,
+        wpnRegenMult: 1.40, abRegenMult: 1.45, shdRegenMult: 1.10,
+        missiles: 24, maxMissiles: 36, bombs: 0, maxBombs: 0,
+        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
         colors: { light: 0xe6f2ff, mid: 0xa8c2d8, dark: 0x222c38, trim: 0x24b8d8, glow: 0x55f5ff },
         scale: [0.86, 0.92, 1.14]
       },
       {
-        id: 'hercules', name: 'GTF HERCULES', role: '重裝突擊戰機', price: 1100,
-        desc: '厚甲重火力前線突擊機！主砲威力 +24%，護盾與船體大幅強化。',
-        cruise: 54, boost: 82, hull: 145, shield: 135,
-        missiles: 24, maxMissiles: 38, bombs: 12, maxBombs: 16,
-        dmgMult: 1.24, rofMult: 0.95, ordDmgMult: 1.12,
-        colors: { light: 0x8e99a6, mid: 0x5e6977, dark: 0x232830, trim: 0xd99b26, glow: 0xffb833 },
-        scale: [1.14, 1.12, 0.98]
-      },
-      {
-        id: 'ursa', name: 'GTB URSA', role: '重型反艦轟炸機', price: 1800,
-        desc: '專打戰艦與子系統！導彈／重彈威力 +35%，載彈量高達 34+18 發。',
-        cruise: 50, boost: 76, hull: 180, shield: 150,
-        missiles: 34, maxMissiles: 48, bombs: 18, maxBombs: 24,
-        dmgMult: 1.05, rofMult: 0.90, ordDmgMult: 1.35,
+        id: 'ursa', name: 'GTB URSA', role: '重型轟炸機 (無R1實彈)', price: 500,
+        desc: '重載軍械轟炸機：超大容量飛彈 (36) 與炸彈 (18)、厚裝甲，但沒有 R1 實彈砲槽。',
+        slots: { p1: true, p2: false, s1: true, s2: true },
+        cruise: 52, boost: 78, hull: 135, shield: 120,
+        wpnRegenMult: 0.90, abRegenMult: 0.85, shdRegenMult: 0.95,
+        missiles: 36, maxMissiles: 52, bombs: 18, maxBombs: 26,
+        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
         colors: { light: 0x7a838e, mid: 0x4c5460, dark: 0x1e2229, trim: 0xc83e3b, glow: 0xff5a44 },
         scale: [1.24, 1.18, 1.08]
       },
       {
-        id: 'perseus', name: 'GTF PERSEUS MK-X', role: '王牌實驗機', price: 2800,
-        desc: '頂級匿蹤實驗原型機，高速、厚盾、高射速與重火力兼備。',
-        cruise: 72, boost: 112, hull: 130, shield: 140,
-        missiles: 32, maxMissiles: 46, bombs: 14, maxBombs: 20,
-        dmgMult: 1.22, rofMult: 1.16, ordDmgMult: 1.20,
+        id: 'hercules', name: 'GTF HERCULES', role: '重裝砲艇 (無L2飛彈)', price: 600,
+        desc: '前線砲戰突擊機：厚盾厚甲、武器散熱 +25%、保留 R2 炸彈，但不裝載 L2 追蹤飛彈。',
+        slots: { p1: true, p2: true, s1: false, s2: true },
+        cruise: 55, boost: 82, hull: 140, shield: 125,
+        wpnRegenMult: 1.25, abRegenMult: 0.90, shdRegenMult: 1.0,
+        missiles: 0, maxMissiles: 0, bombs: 10, maxBombs: 16,
+        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
+        colors: { light: 0x8e99a6, mid: 0x5e6977, dark: 0x232830, trim: 0xd99b26, glow: 0xffb833 },
+        scale: [1.14, 1.12, 0.98]
+      },
+      {
+        id: 'perseus', name: 'GTF PERSEUS', role: '機動護盾機 (無R2炸彈)', price: 600,
+        desc: '高護盾奇襲型：護盾充能 +30%、武器/引擎回復 +20%、載彈 28 發飛彈，不支援 R2 炸彈。',
+        slots: { p1: true, p2: true, s1: true, s2: false },
+        cruise: 70, boost: 106, hull: 85, shield: 125,
+        wpnRegenMult: 1.20, abRegenMult: 1.25, shdRegenMult: 1.30,
+        missiles: 28, maxMissiles: 42, bombs: 0, maxBombs: 0,
+        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
         colors: { light: 0x3b4858, mid: 0x26313e, dark: 0x121820, trim: 0x2ee6a8, glow: 0x39ff99 },
         scale: [0.98, 0.94, 1.10]
       }
@@ -3280,36 +3413,41 @@
       return SHIP_CATALOG.find((s) => s.id === id) || SHIP_CATALOG[0];
     }
 
+    // Balanced Sidegrade Weapons:
+    // L1 (p1) = Energy (high Shield damage, lower Hull damage)
+    // R1 (p2) = Ballistic (high Hull/Subsystem damage, lower Shield damage)
+    // L2 (s1) = Homing Missiles
+    // R2 (s2) = Anti-Capital Bombs
     const WEAPON_CATALOG = {
       p1: [
-        { id: 'laser',   name: 'AVENGER TWIN',   price: 0,    meta: 'RANGE 420m · BALANCED',     desc: '標準雙聯脈衝雷射，射速、散熱與命中率均衡可靠。' },
-        { id: 'gatling', name: 'VULCAN GATLING', price: 450,  meta: 'RANGE 280m · ULTRA ROF',    desc: '極高速旋轉機砲，近距彈幕極密、散熱迅速。' },
-        { id: 'scatter', name: 'PULSE SCATTER',  price: 700,  meta: 'RANGE 260m · 3-BOLT FAN',   desc: '三聯扇形脈衝散射砲，中近距橫掃高速攔截機群。' },
-        { id: 'plasma',  name: 'SUBACH PLASMA',  price: 1050, meta: 'RANGE 480m · +32% DMG',     desc: '高能電漿連射砲，單發傷害大幅提升、彈速更快。' },
-        { id: 'railgun', name: 'NOVA RAIL LANCE',price: 1600, meta: 'RANGE 680m · 2.05x SNIPER', desc: '超高速磁軌穿甲砲，遠距精準狙擊與子系統破甲首選。' }
+        { id: 'laser',   name: 'AVENGER PULSE',   price: 0,   meta: '能量破盾 1.55x · 420m 均衡',   desc: '標準雙聯能量脈衝砲，專責快速削盾，射速與散熱均衡。', shieldMult: 1.55, hullMult: 0.65 },
+        { id: 'plasma',  name: 'SUBACH DISRUPTOR',price: 500, meta: '能量破盾 1.85x · 480m 重擊',   desc: '高能電漿干擾砲，極強破盾倍率 (1.85x)，射速略慢但破盾最快。', shieldMult: 1.85, hullMult: 0.58 },
+        { id: 'scatter', name: 'PULSE SCATTER',   price: 500, meta: '能量破盾 1.45x · 290m 扇形網', desc: '三聯廣域能量散射砲，近距橫掃高機動攔截機護盾。', shieldMult: 1.45, hullMult: 0.62 },
+        { id: 'railgun', name: 'ION BEAM LANCE',  price: 650, meta: '能量破盾 1.75x · 640m 遠距',   desc: '遠程高能離子光束，超長射程精準剝除戰艦與遠敵護盾。', shieldMult: 1.75, hullMult: 0.60 }
       ],
       p2: [
-        { id: 'prometheus', name: 'PROMETHEUS HVY',   price: 0,    meta: 'RANGE 540m · 34 DMG',  desc: '雙聯重型琥珀電漿砲，兼具壓制力與對艦輸出。', dmg: 34, odDmg: 38, interval: 0.31, odInterval: 0.20, speed: 680, range: 540, spread: 0.018, color: 0xff8c2b, odColor: 0xffe04a, heatDiv: 8.5 },
-        { id: 'maxim',      name: 'MAXIM AUTOCANNON', price: 650,  meta: 'RANGE 720m · 960 SPD', desc: '超長距高速實彈重機砲，射速快、彈道平直，專拆戰艦砲塔。', dmg: 25, odDmg: 29, interval: 0.20, odInterval: 0.14, speed: 960, range: 720, spread: 0.010, color: 0xffe488, odColor: 0xffffff, heatDiv: 10.5 },
-        { id: 'kayser',     name: 'KAYSER LANCE',     price: 1350, meta: 'RANGE 580m · 54 DMG',  desc: '過載重型雙聯光束砲，單發破壞力驚人，瞬破重盾與艦體。', dmg: 54, odDmg: 62, interval: 0.44, odInterval: 0.30, speed: 740, range: 580, spread: 0.013, color: 0xff4466, odColor: 0xffbb55, heatDiv: 7.4 }
+        { id: 'vulcan',     name: 'VULCAN AUTOCANNON', price: 0,   meta: '實彈破甲 1.65x · 420m 連射', desc: '雙聯高速實彈機砲，破盾較弱 (0.55x) 但一旦破盾後極速撕裂船體！', dmg: 15, odDmg: 18, interval: 0.17, odInterval: 0.12, speed: 840, range: 420, spread: 0.026, barrels: 2, color: 0xffd266, odColor: 0xfff0aa, heatDiv: 11.0, shieldMult: 0.55, hullMult: 1.65 },
+        { id: 'maxim',      name: 'MAXIM RAIL CANNON', price: 550, meta: '實彈破甲 1.75x · 700m 狙擊', desc: '超長距穿甲實彈砲，彈速 1020、彈道極直，遠距拆解戰艦砲塔與子系統。', dmg: 24, odDmg: 29, interval: 0.30, odInterval: 0.21, speed: 1020, range: 700, spread: 0.009, barrels: 2, color: 0xffe488, odColor: 0xffffff, heatDiv: 9.8, shieldMult: 0.50, hullMult: 1.75 },
+        { id: 'flak',       name: 'HEAVY FLAK CANNON', price: 550, meta: '實彈破甲 1.55x · 300m 三聯', desc: '近距三聯重型破片實彈砲，近戰瞬間打爆裸甲戰機與轟炸機。', dmg: 13, odDmg: 16, interval: 0.23, odInterval: 0.16, speed: 720, range: 300, spread: 0.042, barrels: 3, color: 0xffaa44, odColor: 0xffe077, heatDiv: 10.2, shieldMult: 0.52, hullMult: 1.55 },
+        { id: 'kayser',     name: 'PROMETHEUS SLUG',   price: 650, meta: '實彈破甲 1.95x · 520m 重砲', desc: '重口徑高爆穿甲砲，射速較慢但每發對船體與子系統造成 1.95x 毀滅重擊。', dmg: 32, odDmg: 38, interval: 0.42, odInterval: 0.29, speed: 760, range: 520, spread: 0.014, barrels: 2, color: 0xff6644, odColor: 0xffbb66, heatDiv: 8.6, shieldMult: 0.48, hullMult: 1.95 }
       ],
       s1: [
-        { id: 'fury',    name: 'FURY HOMING',    price: 0,    meta: '95 DMG · 1x SALVO',    desc: '標準敏捷追蹤導彈，鎖定快速、載彈量充裕。', dmg: 95, speed: 180, turnRate: 7.2, range: 650, salvoBonus: 0, cooldown: 0.55, trailColor: 0xffaa44 },
-        { id: 'tempest', name: 'TEMPEST SWARM',  price: 600,  meta: '64x2 DMG · TWIN SALVO',desc: '每次單擊發射雙發微型追蹤彈，瞬間壓制敵方戰機編隊。', dmg: 64, speed: 205, turnRate: 8.2, range: 620, salvoBonus: 1, cooldown: 0.62, trailColor: 0x55ff88 },
-        { id: 'hornet',  name: 'HORNET SEEKER',  price: 1200, meta: '145 DMG · 760m LOCK',  desc: '高速穿甲精密導彈，超高轉向追尾性能，單發重創轟炸機。', dmg: 145, speed: 235, turnRate: 9.8, range: 760, salvoBonus: 0, cooldown: 0.68, trailColor: 0x66e8ff }
+        { id: 'fury',    name: 'FURY HOMING',    price: 0,   meta: '飛彈 · 均衡追蹤',       desc: '標準敏捷追蹤飛彈，對戰機與護盾／船體均具穩定傷害。', dmg: 72, speed: 185, turnRate: 7.4, range: 650, salvoBonus: 0, cooldown: 0.55, trailColor: 0xffaa44, shieldMult: 1.0, hullMult: 1.1 },
+        { id: 'tempest', name: 'TEMPEST SWARM',  price: 500, meta: '飛彈 · 雙發齊射壓制',   desc: '每次單擊齊射兩發微型追蹤彈，單發較輕但極難閃避。', dmg: 40, speed: 205, turnRate: 8.4, range: 620, salvoBonus: 1, cooldown: 0.62, trailColor: 0x55ff88, shieldMult: 1.05, hullMult: 0.95 },
+        { id: 'hornet',  name: 'HORNET SEEKER',  price: 600, meta: '飛彈 · 760m 高速遠鎖',  desc: '遠距高速精密導彈，轉向靈敏且射程達 760m，冷卻略長。', dmg: 90, speed: 240, turnRate: 9.8, range: 760, salvoBonus: 0, cooldown: 0.72, trailColor: 0x66e8ff, shieldMult: 0.95, hullMult: 1.25 }
       ],
       s2: [
-        { id: 'cyclops', name: 'CYCLOPS BOMB',    price: 0,    meta: '260 DMG · 75m AoE',  desc: '經典重型反艦電漿魚雷，對輕巡艦與密集敵群具強大殺傷。', dmg: 260, speed: 115, maxSpeed: 165, turnRate: 3.2, splash: 75, range: 820, cooldown: 1.05, trailColor: 0x55f0ff },
-        { id: 'infyrno', name: 'INFYRNO CLUSTER', price: 850,  meta: '210 DMG · 115m AoE', desc: '超廣域 115m 電漿集束震盪彈，大範圍清場兼破盾。', dmg: 210, speed: 138, maxSpeed: 195, turnRate: 4.2, splash: 115, range: 860, cooldown: 0.95, trailColor: 0xff7733 },
-        { id: 'helios',  name: 'HELIOS TORPEDO',  price: 1700, meta: '440 DMG · 95m NUKE', desc: '毀滅級超重反艦魚雷，440 爆炸傷害直轟主力戰艦核心！', dmg: 440, speed: 98, maxSpeed: 145, turnRate: 2.6, splash: 95, range: 900, cooldown: 1.35, trailColor: 0xff44ee }
+        { id: 'cyclops', name: 'CYCLOPS BOMB',    price: 0,   meta: '炸彈 · 75m 均衡反艦',  desc: '經典重型反艦魚雷，75m 爆炸範圍兼備高對艦傷害。', dmg: 250, speed: 118, maxSpeed: 168, turnRate: 3.2, splash: 75, range: 820, cooldown: 1.05, trailColor: 0x55f0ff, shieldMult: 0.85, hullMult: 1.40 },
+        { id: 'infyrno', name: 'INFYRNO CLUSTER', price: 550, meta: '炸彈 · 115m 廣域清場', desc: '超廣域 115m 集束震盪彈，飛行較快、大範圍清場，單體傷害較溫和。', dmg: 185, speed: 142, maxSpeed: 198, turnRate: 4.2, splash: 115, range: 860, cooldown: 0.95, trailColor: 0xff7733, shieldMult: 1.15, hullMult: 1.05 },
+        { id: 'helios',  name: 'HELIOS TORPEDO',  price: 650, meta: '炸彈 · 極致破甲魚雷',  desc: '超重型反艦破甲魚雷，最高單體破甲爆發，但飛速較慢、冷卻較長。', dmg: 350, speed: 94, maxSpeed: 138, turnRate: 2.5, splash: 85, range: 880, cooldown: 1.45, trailColor: 0xff44ee, shieldMult: 0.70, hullMult: 1.65 }
       ]
     };
 
     const WEAPON_SLOT_LABELS = [
-      { key: 'p1', title: '[L·HOLD] PRIMARY 1 // 左鍵長按主砲', sub: '高頻主戰雷射／機砲' },
-      { key: 'p2', title: '[R·HOLD] PRIMARY 2 // 右鍵長按副主砲', sub: '重型對艦／遠程重砲' },
-      { key: 's1', title: '[L·TAP] SECONDARY 1 // 左鍵單擊導彈', sub: '高速追蹤飛彈' },
-      { key: 's2', title: '[R·TAP] SECONDARY 2 // 右鍵單擊重彈', sub: '反艦魚雷與範圍炸彈' }
+      { key: 'p1', title: 'L1 [L·HOLD] 能量武器 // 主要破盾', sub: '破盾 1.5x+ · 破甲較弱' },
+      { key: 'p2', title: 'R1 [R·HOLD] 實彈砲 // 主要破甲',   sub: '破甲 1.6x+ · 破盾較弱' },
+      { key: 's1', title: 'L2 [L·TAP] 追蹤飛彈',              sub: '中遠距鎖定追擊' },
+      { key: 's2', title: 'R2 [R·TAP] 反艦炸彈',              sub: '重型範圍／反艦魚雷' }
     ];
 
     function getWeaponDef(slot, id) {
@@ -3380,8 +3518,8 @@
     }
 
     function loadProfile() {
-      const defaultOwnedWpns = { p1: ['laser'], p2: ['prometheus'], s1: ['fury'], s2: ['cyclops'] };
-      const defaultEquipWpns = { p1: 'laser', p2: 'prometheus', s1: 'fury', s2: 'cyclops' };
+      const defaultOwnedWpns = { p1: ['laser'], p2: ['vulcan'], s1: ['fury'], s2: ['cyclops'] };
+      const defaultEquipWpns = { p1: 'laser', p2: 'vulcan', s1: 'fury', s2: 'cyclops' };
       try {
         const raw = localStorage.getItem('endless_fs_profile_v1');
         if (raw) {
@@ -3389,14 +3527,14 @@
           const ow = d.ownedWeapons || {};
           const eq = d.equippedWeapons || {};
           const ownedWeapons = {
-            p1: Array.from(new Set(['laser', ...(Array.isArray(ow.p1) ? ow.p1 : [])])),
-            p2: Array.from(new Set(['prometheus', ...(Array.isArray(ow.p2) ? ow.p2 : [])])),
-            s1: Array.from(new Set(['fury', ...(Array.isArray(ow.s1) ? ow.s1 : [])])),
-            s2: Array.from(new Set(['cyclops', ...(Array.isArray(ow.s2) ? ow.s2 : [])]))
+            p1: Array.from(new Set(['laser', ...(Array.isArray(ow.p1) ? ow.p1 : [])])).filter((id) => WEAPON_CATALOG.p1.some((w) => w.id === id)),
+            p2: Array.from(new Set(['vulcan', ...(Array.isArray(ow.p2) ? ow.p2 : [])])).filter((id) => WEAPON_CATALOG.p2.some((w) => w.id === id)),
+            s1: Array.from(new Set(['fury', ...(Array.isArray(ow.s1) ? ow.s1 : [])])).filter((id) => WEAPON_CATALOG.s1.some((w) => w.id === id)),
+            s2: Array.from(new Set(['cyclops', ...(Array.isArray(ow.s2) ? ow.s2 : [])])).filter((id) => WEAPON_CATALOG.s2.some((w) => w.id === id))
           };
           const equippedWeapons = {
             p1: ownedWeapons.p1.includes(eq.p1) ? eq.p1 : 'laser',
-            p2: ownedWeapons.p2.includes(eq.p2) ? eq.p2 : 'prometheus',
+            p2: ownedWeapons.p2.includes(eq.p2) ? eq.p2 : 'vulcan',
             s1: ownedWeapons.s1.includes(eq.s1) ? eq.s1 : 'fury',
             s2: ownedWeapons.s2.includes(eq.s2) ? eq.s2 : 'cyclops'
           };
@@ -3407,7 +3545,8 @@
             ownedWeapons,
             equippedWeapons,
             highestMission: Math.max(1, Number(d.highestMission) || 1),
-            selectedMission: Math.max(1, Number(d.selectedMission) || 1)
+            selectedMission: Math.max(1, Number(d.selectedMission) || 1),
+            runCarry: (d.runCarry && typeof d.runCarry === 'object') ? d.runCarry : null
           };
         }
       } catch (e) {}
@@ -3418,7 +3557,8 @@
         ownedWeapons: defaultOwnedWpns,
         equippedWeapons: defaultEquipWpns,
         highestMission: 1,
-        selectedMission: 1
+        selectedMission: 1,
+        runCarry: null
       };
     }
     const profile = loadProfile();
@@ -3739,7 +3879,37 @@
       muzzleLight.position.set(0, 0.5, -3.2);
       root.add(muzzleLight);
 
-      return { root, flames, shieldBubble, muzzleFlashes, muzzleLight };
+      // Collect player hull standard materials for brief upgrade flash
+      const hullMats = [];
+      root.traverse((obj) => {
+        if (obj.isMesh && obj.material && obj.material.isMeshStandardMaterial && hullMats.indexOf(obj.material) === -1) {
+          hullMats.push(obj.material);
+        }
+      });
+
+      // 3 staggered horizontal energy wave rings that sweep from bottom -> top across the ship on upgrade!
+      const upgradeWaves = [];
+      for (let wi = 0; wi < 3; wi++) {
+        const wMat = new THREE.MeshBasicMaterial({
+          color: wi === 0 ? 0x66f6ff : (wi === 1 ? 0x88ffaa : 0xffe477),
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const wRing = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.15, 32), wMat);
+        wRing.rotation.x = Math.PI / 2; // horizontal plane around ship
+        wRing.visible = false;
+        root.add(wRing);
+        upgradeWaves.push({ mesh: wRing, mat: wMat, delay: wi * 0.12 });
+      }
+
+      const upgradeLight = new THREE.PointLight(0x66f6ff, 0, 24, 1.4);
+      upgradeLight.position.set(0, -1.5, 0);
+      root.add(upgradeLight);
+
+      return { root, flames, shieldBubble, muzzleFlashes, muzzleLight, hullMats, upgradeWaves, upgradeLight };
     }
 
     function buildEnemyMesh(type) {
@@ -3888,10 +4058,18 @@
         });
       }
 
+      const shieldRadius = type === 'corvette' ? 16 : (type === 'bomber' ? 6.6 : 4.4);
+      const shieldGeo = new THREE.SphereGeometry(shieldRadius, 14, 10);
       const shieldHit = new THREE.Mesh(
-        new THREE.SphereGeometry(type === 'corvette' ? 16 : (type === 'bomber' ? 6.5 : 4.2), 10, 8),
-        new THREE.MeshBasicMaterial({ color: 0x3ee8ff, wireframe: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending })
+        shieldGeo,
+        new THREE.MeshBasicMaterial({ color: 0x4ef0ff, wireframe: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
       );
+      const shieldShell = new THREE.Mesh(
+        shieldGeo,
+        new THREE.MeshBasicMaterial({ color: 0x22c8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+      );
+      shieldHit.add(shieldShell);
+      shieldHit.userData.shellMat = shieldShell.material;
       root.add(shieldHit);
       const shipScale = type === 'corvette' ? 5.2 : (type === 'bomber' ? 3.4 : 3.0);
       root.scale.setScalar(shipScale);
@@ -3978,6 +4156,8 @@
         shield: 100,
         maxShield: 100,
         shieldHitCooldown: 0,
+        shieldBroken: false,
+        shieldBreakFlash: 0,
         weaponEnergy: 100,
         weaponOverheated: false,
         fireHoldTime: 0,
@@ -4157,7 +4337,9 @@
       keys[e.code] = false;
     });
 
-    window.addEventListener('mousemove', (e) => {
+    let capturedPointerId = null;
+
+    function handleMouseMoveUnified(e) {
       if (pointer.touchActive || state.mode !== 'playing') return;
       let mx = 0;
       let my = 0;
@@ -4165,8 +4347,7 @@
         mx = e.movementX || 0;
         my = e.movementY || 0;
       } else {
-        // Seamless Freelancer-style virtual stick + relative delta whenever Pointer Lock isn't active
-        // (e.g. sandboxed Canvas iframe) so steering ALWAYS works 360° without cursor hitting screen edge!
+        // Preview / non-PointerLock mode: works even when cursor exits iframe via Pointer Capture or edge-latch!
         const w = window.innerWidth || 1;
         const h = window.innerHeight || 1;
         pointer.normX = Math.max(-1, Math.min(1, ((e.clientX / w) - 0.5) * 2));
@@ -4180,28 +4361,45 @@
       }
       pointer.dx += Math.max(-100, Math.min(100, mx));
       pointer.dy += Math.max(-100, Math.min(100, my));
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      handleMouseMoveUnified(e);
     });
 
-    document.addEventListener('mouseleave', () => {
+    document.addEventListener('mouseleave', (e) => {
+      // When cursor leaves preview iframe ("出街"), keep turning smoothly along the exit edge instead of snapping dead!
+      if (state.mode === 'playing' && !pointer.locked && !pointer.touchActive) {
+        const w = window.innerWidth || 1;
+        const h = window.innerHeight || 1;
+        const ex = Math.max(-1, Math.min(1, ((e.clientX / w) - 0.5) * 2));
+        const ey = Math.max(-1, Math.min(1, ((e.clientY / h) - 0.5) * 2));
+        pointer.normX = Math.max(-0.85, Math.min(0.85, ex));
+        pointer.normY = Math.max(-0.85, Math.min(0.85, ey));
+      }
       pointer.lastX = null;
       pointer.lastY = null;
-      pointer.normX = 0;
-      pointer.normY = 0;
-      pointer.firing = false;
-      pointer.firing2 = false;
     });
 
-    document.addEventListener('mouseenter', () => {
-      pointer.lastX = null;
-      pointer.lastY = null;
+    document.addEventListener('mouseenter', (e) => {
+      pointer.lastX = e.clientX;
+      pointer.lastY = e.clientY;
     });
 
-    window.addEventListener('mousedown', (e) => {
-      if (state.mode !== 'playing') return;
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || state.mode !== 'playing') return;
       if (e.target && e.target.closest && e.target.closest('button, .toolbar-btns, .modal-card')) return;
       sfx.init();
       if (!pointer.locked) {
         requestFpsLock();
+        // Capture pointer to canvas so holding LMB/RMB tracks cursor even outside the preview iframe!
+        try {
+          if (webglCanvas.setPointerCapture) {
+            webglCanvas.setPointerCapture(e.pointerId);
+            capturedPointerId = e.pointerId;
+          }
+        } catch (err) {}
       }
       if (e.button === 0) {
         pointer.lmbDown = true;
@@ -4222,7 +4420,12 @@
       requestFpsLock();
     });
 
-    window.addEventListener('mouseup', (e) => {
+    window.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (capturedPointerId === e.pointerId && !pointer.lmbDown && !pointer.rmbDown) {
+        try { if (webglCanvas.releasePointerCapture) webglCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        capturedPointerId = null;
+      }
       if (e.button === 0 && pointer.lmbDown) {
         const heldMs = performance.now() - pointer.lmbDownTime;
         const wasFiring = pointer.firing;
@@ -4242,6 +4445,10 @@
           fireBomb();
         }
       }
+      if (!pointer.lmbDown && !pointer.rmbDown && capturedPointerId !== null) {
+        try { if (webglCanvas.releasePointerCapture) webglCanvas.releasePointerCapture(capturedPointerId); } catch (err) {}
+        capturedPointerId = null;
+      }
     });
 
     window.addEventListener('blur', () => {
@@ -4250,6 +4457,11 @@
       pointer.lmbDown = false;
       pointer.rmbDown = false;
       pointer.zoomActive = false;
+      pointer.normX = 0;
+      pointer.normY = 0;
+      pointer.lastX = null;
+      pointer.lastY = null;
+      capturedPointerId = null;
     });
 
     const blockContextMenu = (e) => {
@@ -4335,7 +4547,7 @@
     touchBoostBtn.addEventListener('touchcancel', () => { pointer.touchBoost = false; });
 
     // ==================== GRADIUS x ROGUELIKE LOOPING SCRAP POWER-UP ====================
-    const GRADIUS_BASE_STEPS = [45, 55, 65, 80, 105]; // Loop 1 cumulative: 45, 100, 165, 245, 350
+    const GRADIUS_BASE_STEPS = [30, 35, 45, 55, 70]; // Loop 1 cumulative: 30, 65, 110, 165, 235
 
     function formatMkRank(rank) {
       const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -4346,14 +4558,14 @@
       let loopRank = 0;
       let baseSum = 0;
       while (true) {
-        const stepScale = 1 + loopRank * 0.25;
+        const stepScale = 1 + loopRank * 0.20;
         const slotCosts = [];
         let acc = baseSum;
         for (let i = 0; i < 5; i++) {
           acc += Math.round(GRADIUS_BASE_STEPS[i] * stepScale);
           slotCosts.push(acc);
         }
-        const nextWrapCost = acc + Math.round(GRADIUS_BASE_STEPS[0] * (1 + (loopRank + 1) * 0.25));
+        const nextWrapCost = acc + Math.round(GRADIUS_BASE_STEPS[0] * (1 + (loopRank + 1) * 0.20));
         if (scrap >= nextWrapCost) {
           baseSum = acc;
           loopRank++;
@@ -4435,14 +4647,15 @@
     ];
 
     const GRADIUS_TIERS = [
-      // Slot 1: SPEED (max speed / AB refill / AB multiplier)
+      // Slot 1: SPEED (maximum speed / afterburner recharge / afterburner boost)
       {
         pool: [
           {
             id: 'max_speed',
             label: 'MAX SPD+',
-            detail: (mult) => `Max Speed +${Math.round(5 * mult)}%`,
-            banner: (mk) => `MAX SPEED ${mk} — CRUISE & TOP SPEED UP!`,
+            fullName: 'MAXIMUM SPEED',
+            detail: (mult) => `Maximum Speed +${Math.round(5 * mult)}%`,
+            banner: (mk) => `MAXIMUM SPEED ${mk} — CRUISE & TOP SPEED INCREASED!`,
             apply: (p, mult, rank) => {
               const cap = 92 + rank * 6;
               p.cruiseSpeed = Math.min(cap, Math.round(p.cruiseSpeed * (1 + 0.05 * mult)));
@@ -4452,8 +4665,9 @@
           {
             id: 'ab_refill',
             label: 'AB REFILL+',
-            detail: (mult) => `AB Refill Speed +${Math.round(15 * mult)}%`,
-            banner: (mk) => `AB REFILL ${mk} — FASTER AFTERBURNER CHARGE!`,
+            fullName: 'AFTERBURNER RECHARGE',
+            detail: (mult) => `Afterburner Recharge Speed +${Math.round(15 * mult)}%`,
+            banner: (mk) => `AFTERBURNER RECHARGE ${mk} — FASTER ENERGY RECOVERY!`,
             apply: (p, mult, rank) => {
               p.abRefillMult = Math.min(2.1 + rank * 0.2, p.abRefillMult * (1 + 0.15 * mult));
             }
@@ -4461,8 +4675,9 @@
           {
             id: 'ab_mult',
             label: 'AB MULT+',
-            detail: (mult) => `AB Speed Multiplier +${(0.08 * mult).toFixed(2)}x`,
-            banner: (mk) => `AB MULTIPLIER ${mk} — HIGHER BOOST THRUST!`,
+            fullName: 'AFTERBURNER BOOST',
+            detail: (mult) => `Afterburner Speed Multiplier +${(0.08 * mult).toFixed(2)}x`,
+            banner: (mk) => `AFTERBURNER BOOST ${mk} — HIGHER THRUST!`,
             apply: (p, mult, rank) => {
               p.abMult = Math.min(1.95 + rank * 0.1, +(p.abMult + 0.08 * mult).toFixed(2));
               p.boostSpeed = Math.round(p.cruiseSpeed * p.abMult);
@@ -4470,14 +4685,15 @@
           }
         ]
       },
-      // Slot 2: PRIMARY WEAPON (dmg / fire rate / energy refill + chance for NEW WEAPONS)
+      // Slot 2: PRIMARY WEAPON (damage / fire rate / weapon energy recharge)
       {
         pool: [
           {
             id: 'wpn_dmg',
             label: 'WPN DMG+',
+            fullName: 'WEAPON DAMAGE',
             detail: (mult) => `Primary Weapon Damage +${Math.round(9 * mult)}%`,
-            banner: (mk) => `PRIMARY WEAPON ${mk} — DAMAGE BOOST!`,
+            banner: (mk) => `WEAPON DAMAGE ${mk} — HIGHER FIREPOWER!`,
             apply: (p, mult) => {
               p.laserDmgMult = Math.min(2.4, p.laserDmgMult * (1 + 0.09 * mult));
             }
@@ -4485,8 +4701,9 @@
           {
             id: 'wpn_rate',
             label: 'FIRE RATE+',
-            detail: (mult) => `Primary Fire Rate +${Math.round(8 * mult)}%`,
-            banner: (mk) => `PRIMARY WEAPON ${mk} — FIRE RATE UP!`,
+            fullName: 'WEAPON FIRE RATE',
+            detail: (mult) => `Primary Weapon Fire Rate +${Math.round(8 * mult)}%`,
+            banner: (mk) => `WEAPON FIRE RATE ${mk} — FASTER CYCLING!`,
             apply: (p, mult, rank) => {
               p.fireRateMult = Math.min(1.55 + rank * 0.12, p.fireRateMult * (1 + 0.08 * mult));
             }
@@ -4494,22 +4711,24 @@
           {
             id: 'wpn_energy',
             label: 'WPN ENRG+',
-            detail: (mult) => `Weapon Energy Refill +${Math.round(14 * mult)}%`,
-            banner: (mk) => `WEAPON CAPACITOR ${mk} — FASTER ENERGY REFILL!`,
+            fullName: 'WEAPON ENERGY',
+            detail: (mult) => `Weapon Energy Recharge +${Math.round(14 * mult)}%`,
+            banner: (mk) => `WEAPON ENERGY ${mk} — FASTER COOLING!`,
             apply: (p, mult, rank) => {
               p.coolRateMult = Math.min(2.0 + rank * 0.18, p.coolRateMult * (1 + 0.14 * mult));
             }
           }
         ]
       },
-      // Slot 3: MISSILE (dmg / capacity / full refill)
+      // Slot 3: ORDNANCE (damage / capacity / full resupply)
       {
         pool: [
           {
             id: 'msl_dmg',
             label: 'ORD DMG+',
-            detail: (mult) => `Missile & Bomb DMG +${Math.round(12 * mult)}%, +${Math.round(3 * mult)} MSL & +${Math.max(1, Math.round(1 * mult))} BMB`,
-            banner: (mk) => `ORDNANCE WARHEAD ${mk} — +DMG & RESUPPLY!`,
+            fullName: 'ORDNANCE DAMAGE',
+            detail: (mult) => `Missile & Bomb Damage +${Math.round(12 * mult)}%, +${Math.round(3 * mult)} Missiles & +${Math.max(1, Math.round(1 * mult))} Bomb`,
+            banner: (mk) => `ORDNANCE DAMAGE ${mk} — WARHEADS UPGRADED!`,
             apply: (p, mult, rank) => {
               p.missileDmgMult = Math.min(2.4 + rank * 0.25, p.missileDmgMult * (1 + 0.12 * mult));
               p.missiles = Math.min(p.maxMissiles, p.missiles + Math.round(3 * mult));
@@ -4519,11 +4738,12 @@
           {
             id: 'msl_cap',
             label: 'ORD CAP+',
+            fullName: 'ORDNANCE CAPACITY',
             detail: (mult, rank) => {
               const salvoTxt = rank >= 1 ? ' & +1 Salvo' : '';
-              return `Missile Cap +${Math.round(5 * mult)}, Bomb Cap +${Math.max(2, Math.round(2 * mult))}${salvoTxt}`;
+              return `Missile Capacity +${Math.round(5 * mult)}, Bomb Capacity +${Math.max(2, Math.round(2 * mult))}${salvoTxt}`;
             },
-            banner: (mk) => `ORDNANCE BAY ${mk} — CAPACITY UP!`,
+            banner: (mk) => `ORDNANCE CAPACITY ${mk} — BAY EXPANDED!`,
             apply: (p, mult, rank) => {
               p.maxMissiles = Math.min(60 + rank * 8, p.maxMissiles + Math.round(5 * mult));
               p.missiles = Math.min(p.maxMissiles, p.missiles + Math.round(6 * mult));
@@ -4538,8 +4758,9 @@
           {
             id: 'msl_refill',
             label: 'ORD REFILL',
-            detail: (mult, rank, p) => `100% Missile & Bomb Resupply (${p.missiles}/${p.maxMissiles} MSL · ${p.bombs}/${p.maxBombs} BMB)`,
-            banner: (mk) => `ORDNANCE BAY ${mk} — MISSILES & BOMBS 100% REFILLED!`,
+            fullName: 'ORDNANCE RESUPPLY',
+            detail: (mult, rank, p) => `Full Missile & Bomb Resupply (${p.missiles}/${p.maxMissiles} Missiles, ${p.bombs}/${p.maxBombs} Bombs)`,
+            banner: (mk) => `ORDNANCE RESUPPLY ${mk} — MISSILES & BOMBS REFILLED!`,
             apply: (p) => {
               p.missiles = p.maxMissiles;
               p.bombs = p.maxBombs;
@@ -4547,14 +4768,15 @@
           }
         ]
       },
-      // Slot 4: DEFENSE (Shield Max / Shield Refill / Hull Max up to 200% / Slow Hull Regen)
+      // Slot 4: DEFENSE (Shield Capacity / Shield Recharge / Hull Armor / Hull Repair)
       {
         pool: [
           {
             id: 'shd_max',
             label: 'SHD MAX+',
-            detail: (mult) => `Max Shield +${Math.round(14 * mult)}`,
-            banner: (mk) => `SHIELD STRENGTH ${mk} — MAX SHIELD UP!`,
+            fullName: 'SHIELD CAPACITY',
+            detail: (mult) => `Maximum Shield +${Math.round(14 * mult)}`,
+            banner: (mk) => `SHIELD CAPACITY ${mk} — MAXIMUM SHIELD INCREASED!`,
             apply: (p, mult, rank) => {
               const cap = 170 + rank * 25;
               p.maxShield = Math.min(cap, p.maxShield + Math.round(14 * mult));
@@ -4563,8 +4785,9 @@
           {
             id: 'shd_refill',
             label: 'SHD REFILL',
-            detail: (mult) => `Shield Regen Speed +${Math.round(18 * mult)}%`,
-            banner: (mk) => `SHIELD RECHARGE ${mk} — FASTER REGEN!`,
+            fullName: 'SHIELD RECHARGE',
+            detail: (mult) => `Shield Recharge Speed +${Math.round(18 * mult)}%`,
+            banner: (mk) => `SHIELD RECHARGE ${mk} — FASTER RECOVERY!`,
             apply: (p, mult, rank) => {
               p.shieldRegenMult = Math.min(2.1 + rank * 0.22, p.shieldRegenMult * (1 + 0.18 * mult));
               p.shieldDelay = Math.max(0.85, p.shieldDelay * 0.9);
@@ -4573,8 +4796,9 @@
           {
             id: 'hull_max',
             label: 'HULL MAX+',
-            detail: (mult, rank, p) => `Max Hull +${Math.round(15 * mult)} (now ${p.maxHull} · cap 200)`,
-            banner: (mk) => `HULL PLATING ${mk} — MAX HULL UP!`,
+            fullName: 'HULL ARMOR',
+            detail: (mult, rank, p) => `Maximum Hull +${Math.round(15 * mult)} (Current ${p.maxHull}, Limit 200)`,
+            banner: (mk) => `HULL ARMOR ${mk} — MAXIMUM HULL INCREASED!`,
             apply: (p, mult) => {
               p.maxHull = Math.min(200, p.maxHull + Math.round(15 * mult));
             }
@@ -4582,21 +4806,23 @@
           {
             id: 'hull_regen',
             label: 'HULL REGEN',
-            detail: (mult, rank, p) => `Slow Hull Regen +${(0.65 * mult).toFixed(2)} HP/s (now ${p.hullRegenRate.toFixed(2)}/s · 6s hit delay)`,
-            banner: (mk) => `NANITE HULL REGEN ${mk} — SLOW REPAIR ACTIVE!`,
+            fullName: 'HULL AUTO-REPAIR',
+            detail: (mult, rank, p) => `Hull Auto-Repair +${(0.65 * mult).toFixed(2)} per second (Current ${p.hullRegenRate.toFixed(2)} per second)`,
+            banner: (mk) => `HULL AUTO-REPAIR ${mk} — NANITE REPAIR ACTIVE!`,
             apply: (p, mult) => {
               p.hullRegenRate = Math.min(2.6, +(p.hullRegenRate + 0.65 * mult).toFixed(2));
             }
           }
         ]
       },
-      // Slot 5: DRONE (number / HP of drones)
+      // Slot 5: WINGMAN DRONE (deploy / armor)
       {
         pool: [
           {
             id: 'drone_num',
             label: '+1 DRONE',
-            detail: (mult, rank, p) => `Deploy Wingman Drone (${state.optionDrones.length + 1}/3 · ${p.droneMaxHp} HP)`,
+            fullName: 'WINGMAN DRONE',
+            detail: (mult, rank, p) => `Deploy Wingman Drone (${state.optionDrones.length + 1} of 3 Active)`,
             banner: (mk) => `WINGMAN DRONE ${mk} DEPLOYED!`,
             apply: (p, mult) => {
               if (state.optionDrones.length < 3) {
@@ -4614,8 +4840,9 @@
           {
             id: 'drone_hp',
             label: 'DRONE HP+',
-            detail: (mult) => `Drone Max HP +${Math.round(16 * mult)} & Full Squadron Repair`,
-            banner: (mk) => `DRONE ARMOR ${mk} — MAX HP UP & FULL REPAIR!`,
+            fullName: 'DRONE ARMOR',
+            detail: (mult) => `Drone Maximum Health +${Math.round(16 * mult)} & Full Repair`,
+            banner: (mk) => `DRONE ARMOR ${mk} — HEALTH INCREASED & REPAIRED!`,
             apply: (p, mult) => {
               p.droneMaxHp = Math.min(180, p.droneMaxHp + Math.round(16 * mult));
               for (const od of state.optionDrones) {
@@ -4664,9 +4891,28 @@
       });
     }
 
+    function triggerPowerupReadyPopup(slotIdx) {
+      const p = state.player;
+      if (slotIdx < 0 || !p.gradiusSlots || !p.gradiusSlots[slotIdx]) return;
+      const slot = p.gradiusSlots[slotIdx];
+      const mult = 1 + p.gradiusLoopRank * 0.25;
+      const mkText = p.gradiusLoopRank > 0 ? (' ' + formatMkRank(p.gradiusLoopRank)) : '';
+      const title = (slot.perk.fullName || slot.perk.label) + mkText;
+      const desc = typeof slot.perk.detail === 'function'
+        ? slot.perk.detail(mult, p.gradiusLoopRank, p)
+        : title;
+      state.powerupPopup = { mode: 'ready', title, desc, timer: 5.0, maxTimer: 5.0 };
+    }
+
     function addScrap(amount) {
       if (!amount || amount <= 0) return;
-      state.player.scrap += amount;
+      const p = state.player;
+      const beforeProg = computeGradiusProgress(p.scrap);
+      p.scrap += amount;
+      const afterProg = syncGradiusLoop();
+      if (afterProg.activeIdx >= 0 && (afterProg.activeIdx > beforeProg.activeIdx || afterProg.loopRank > beforeProg.loopRank)) {
+        triggerPowerupReadyPopup(afterProg.activeIdx);
+      }
       const box = document.getElementById('gradius-scrap-box');
       if (box) {
         const pop = document.createElement('span');
@@ -4796,12 +5042,31 @@
       const mult = 1 + rank * 0.25;
       const mkLabel = formatMkRank(rank);
 
+      const upgradedName = (slot.perk.fullName || slot.perk.label) + (rank > 0 ? (' ' + mkLabel) : '');
+      const upgradedDesc = typeof slot.perk.detail === 'function'
+        ? slot.perk.detail(mult, rank, p)
+        : upgradedName;
+
       p.scrap = Math.max(0, p.scrap - cost);
       p.upgradesTaken++;
       slot.perk.apply(p, mult, rank);
-      sfx.playPickup();
+
+      // Audio + sleek 3D ship hull flash & bottom-to-top energy wave sweep!
+      sfx.playPowerupActivate();
+      p.upgradeWaveTimer = 0.68;
+      state.fovPunch = Math.max(state.fovPunch, 1.1);
+
       const bannerTxt = typeof slot.perk.banner === 'function' ? slot.perk.banner(mkLabel) : slot.perk.banner;
-      showBanner('POWER-UP: ' + bannerTxt, true);
+      showBanner('POWER-UP: ' + bannerTxt, false);
+
+      // Show upgraded info cleanly in the top central HUD arc opening for 10s
+      state.powerupPopup = {
+        mode: 'upgraded',
+        title: upgradedName,
+        desc: upgradedDesc,
+        timer: 5.0,
+        maxTimer: 5.0
+      };
 
       // Recalculate loop rank for remaining surplus scrap and reroll fresh slots!
       const nextProg = computeGradiusProgress(p.scrap);
@@ -5042,6 +5307,19 @@
           <rect x="52" y="31" width="80" height="5" fill="#9ab8d4" stroke="#e8f8ff" stroke-width="1"/>
           <line x1="54" y1="26" x2="132" y2="26" stroke="#66f2ff" stroke-width="3" stroke-dasharray="10,4"/>
         </svg>`,
+        vulcan: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="14" width="44" height="24" rx="2" fill="#3c3a24" stroke="#ffd266" stroke-width="1.6"/>
+          <rect x="56" y="15" width="70" height="4" fill="#b8c4cc"/><rect x="56" y="21" width="70" height="4" fill="#e6ecf0"/>
+          <rect x="56" y="27" width="70" height="4" fill="#b8c4cc"/><rect x="56" y="33" width="70" height="4" fill="#90a0aa"/>
+          <rect x="86" y="13" width="7" height="26" fill="#ffd266"/><rect x="112" y="13" width="6" height="26" fill="#ffd266"/>
+        </svg>`,
+        flak: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="12,14 68,12 114,8 126,15 126,37 114,44 68,40 12,38" fill="#3d2c1e" stroke="#ffaa44" stroke-width="1.8"/>
+          <rect x="74" y="14" width="46" height="5" fill="#d8c0a0"/>
+          <rect x="74" y="23.5" width="50" height="5" fill="#ffe0aa"/>
+          <rect x="74" y="33" width="46" height="5" fill="#d8c0a0"/>
+          <rect x="22" y="20" width="38" height="12" fill="#ffaa44" opacity="0.4"/>
+        </svg>`,
         prometheus: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
           <rect x="12" y="12" width="58" height="28" rx="3" fill="#3a2818" stroke="#ff9a33" stroke-width="1.8"/>
           <rect x="70" y="15" width="56" height="8" fill="#ffb84d" stroke="#2c1808" stroke-width="1.2"/>
@@ -5125,7 +5403,7 @@
       startNewGame(profile.selectedMission);
     });
     document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
-    document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.init(); startNewGame(state.missionNum); });
+    document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.init(); startNewGame(state.missionNum, true); });
     document.getElementById('btn-menu-pause').addEventListener('click', () => returnToMainMenu());
     document.getElementById('btn-relaunch').addEventListener('click', () => { sfx.init(); startNewGame(state.missionNum); });
     document.getElementById('btn-menu-gameover').addEventListener('click', () => returnToMainMenu());
@@ -5146,6 +5424,8 @@
     }
 
     function selectHangarSlot(slot) {
+      const curShip = getShipDef(profile.equippedShip);
+      if (slot !== 'ship' && curShip.slots && !curShip.slots[slot]) return;
       hangarActiveSlot = slot;
       if (slot === 'ship') {
         hangarPreviewId = profile.equippedShip;
@@ -5160,6 +5440,17 @@
       if (debriefInfo !== undefined) lastDebriefInfo = debriefInfo;
       const activeDebrief = lastDebriefInfo;
       document.getElementById('hangar-cr-val').textContent = profile.credits.toLocaleString();
+      const scBadge = document.getElementById('hangar-scrap-badge');
+      const scVal = document.getElementById('hangar-scrap-val');
+      if (scBadge && scVal) {
+        const carried = profile.runCarry ? Math.max(0, Math.round(profile.runCarry.scrap || 0)) : 0;
+        if (profile.runCarry && (carried > 0 || (profile.runCarry.upgradesTaken || 0) > 0)) {
+          scBadge.style.display = 'inline-block';
+          scVal.textContent = carried.toLocaleString() + ((profile.runCarry.upgradesTaken || 0) > 0 ? ` · UPGR x${profile.runCarry.upgradesTaken}` : '');
+        } else {
+          scBadge.style.display = 'none';
+        }
+      }
 
       const debriefEl = document.getElementById('debrief-strip');
       if (activeDebrief) {
@@ -5186,22 +5477,42 @@
       const curS1 = getWeaponDef('s1', profile.equippedWeapons.s1);
       const curS2 = getWeaponDef('s2', profile.equippedWeapons.s2);
 
+      const sl = curShip.slots || { p1: true, p2: true, s1: true, s2: true };
+      if (hangarActiveSlot !== 'ship' && !sl[hangarActiveSlot]) {
+        hangarActiveSlot = 'ship';
+        hangarPreviewId = curShip.id;
+      }
+      const naSvg = `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="10" x2="120" y2="42" stroke="#ff5555" stroke-width="2" opacity="0.6"/><line x1="120" y1="10" x2="20" y2="42" stroke="#ff5555" stroke-width="2" opacity="0.6"/><text x="70" y="30" fill="#ff7777" font-size="11" font-family="Consolas,monospace" text-anchor="middle" font-weight="bold">NO HARDPOINT</text></svg>`;
+
       document.getElementById('fs-svg-ship').innerHTML = getShipSvg(curShip.id);
       document.getElementById('fs-name-ship').textContent = curShip.name;
-      document.getElementById('fs-svg-p1').innerHTML = getWeaponSvg('p1', curP1.id);
-      document.getElementById('fs-name-p1').textContent = curP1.name;
-      document.getElementById('fs-svg-p2').innerHTML = getWeaponSvg('p2', curP2.id);
-      document.getElementById('fs-name-p2').textContent = curP2.name;
-      document.getElementById('fs-svg-s1').innerHTML = getWeaponSvg('s1', curS1.id);
-      document.getElementById('fs-name-s1').textContent = curS1.name;
-      document.getElementById('fs-ammo-s1').textContent = curShip.missiles;
-      document.getElementById('fs-svg-s2').innerHTML = getWeaponSvg('s2', curS2.id);
-      document.getElementById('fs-name-s2').textContent = curS2.name;
-      document.getElementById('fs-ammo-s2').textContent = curShip.bombs;
 
-      ['ship', 'p1', 'p2', 's1', 's2'].forEach((sl) => {
-        const el = document.getElementById('fs-slot-' + sl);
-        if (el) el.classList.toggle('active', hangarActiveSlot === sl);
+      document.getElementById('fs-svg-p1').innerHTML = sl.p1 ? getWeaponSvg('p1', curP1.id) : naSvg;
+      document.getElementById('fs-name-p1').textContent = sl.p1 ? curP1.name : '不支援能量砲';
+      document.getElementById('fs-slot-p1').disabled = !sl.p1;
+      document.getElementById('fs-slot-p1').classList.toggle('locked-slot', !sl.p1);
+
+      document.getElementById('fs-svg-p2').innerHTML = sl.p2 ? getWeaponSvg('p2', curP2.id) : naSvg;
+      document.getElementById('fs-name-p2').textContent = sl.p2 ? curP2.name : '此機不支援 R1 實彈';
+      document.getElementById('fs-ammo-p2').textContent = sl.p2 ? 'HULL++' : 'N/A';
+      document.getElementById('fs-slot-p2').disabled = !sl.p2;
+      document.getElementById('fs-slot-p2').classList.toggle('locked-slot', !sl.p2);
+
+      document.getElementById('fs-svg-s1').innerHTML = sl.s1 ? getWeaponSvg('s1', curS1.id) : naSvg;
+      document.getElementById('fs-name-s1').textContent = sl.s1 ? curS1.name : '此機不支援 L2 飛彈';
+      document.getElementById('fs-ammo-s1').textContent = sl.s1 ? curShip.missiles : 'N/A';
+      document.getElementById('fs-slot-s1').disabled = !sl.s1;
+      document.getElementById('fs-slot-s1').classList.toggle('locked-slot', !sl.s1);
+
+      document.getElementById('fs-svg-s2').innerHTML = sl.s2 ? getWeaponSvg('s2', curS2.id) : naSvg;
+      document.getElementById('fs-name-s2').textContent = sl.s2 ? curS2.name : '此機不支援 R2 炸彈';
+      document.getElementById('fs-ammo-s2').textContent = sl.s2 ? curShip.bombs : 'N/A';
+      document.getElementById('fs-slot-s2').disabled = !sl.s2;
+      document.getElementById('fs-slot-s2').classList.toggle('locked-slot', !sl.s2);
+
+      ['ship', 'p1', 'p2', 's1', 's2'].forEach((k) => {
+        const el = document.getElementById('fs-slot-' + k);
+        if (el) el.classList.toggle('active', hangarActiveSlot === k);
       });
 
       // Right Inspector + Selector List
@@ -5228,14 +5539,14 @@
         inspMeta.textContent = s.role;
         inspSvg.innerHTML = getShipSvg(s.id);
         inspDesc.textContent = s.desc;
-        const spdPct = Math.min(100, Math.round((s.boost / 120) * 100));
-        const armPct = Math.min(100, Math.round(((s.hull + s.shield) / 330) * 100));
-        const wpnPct = Math.min(100, Math.round(((s.dmgMult * s.rofMult) / 1.45) * 100));
-        const ordPct = Math.min(100, Math.round(((s.missiles + s.bombs * 2.5) / 80) * 100));
+        const spdPct = Math.min(100, Math.round((s.boost / 118) * 100));
+        const armPct = Math.min(100, Math.round(((s.hull + s.shield) / 270) * 100));
+        const regPct = Math.min(100, Math.round((((s.wpnRegenMult || 1) + (s.abRegenMult || 1)) / 2.9) * 100));
+        const ordPct = Math.min(100, Math.round(((s.missiles + s.bombs * 2.5) / 82) * 100));
         inspStats.innerHTML =
           `<div class="ship-stat-row"><span class="ship-stat-lbl">SPEED</span><div class="ship-stat-bar"><div class="ship-stat-fill cyan" style="width:${spdPct}%"></div></div></div>` +
           `<div class="ship-stat-row"><span class="ship-stat-lbl">ARMOR</span><div class="ship-stat-bar"><div class="ship-stat-fill" style="width:${armPct}%"></div></div></div>` +
-          `<div class="ship-stat-row"><span class="ship-stat-lbl">GUNS</span><div class="ship-stat-bar"><div class="ship-stat-fill amber" style="width:${wpnPct}%"></div></div></div>` +
+          `<div class="ship-stat-row"><span class="ship-stat-lbl">REGEN</span><div class="ship-stat-bar"><div class="ship-stat-fill cyan" style="width:${regPct}%"></div></div></div>` +
           `<div class="ship-stat-row"><span class="ship-stat-lbl">ORDN</span><div class="ship-stat-bar"><div class="ship-stat-fill amber" style="width:${ordPct}%"></div></div></div>`;
         inspPrice.textContent = owned ? 'PERMANENT UNLOCK' : (s.price.toLocaleString() + ' CR');
         inspBtn.className = 'ship-btn' + (equipped ? ' equipped' : (!owned ? ' buy' : ''));
@@ -5430,6 +5741,33 @@
           profile.highestMission = state.missionNum + 1;
         }
         profile.selectedMission = profile.highestMission;
+        // Carry over remaining SCRAP and in-run upgrades to the next mission until player dies!
+        const prevShip = getShipDef(profile.equippedShip);
+        const pl = state.player;
+        profile.runCarry = {
+          scrap: Math.max(0, Math.round(pl.scrap || 0)),
+          gradiusLoopRank: pl.gradiusLoopRank || 0,
+          upgradesTaken: pl.upgradesTaken || 0,
+          laserBarrels: pl.laserBarrels || 2,
+          laserDmgBonus: pl.laserDmgMult / Math.max(0.1, prevShip.dmgMult),
+          fireRateBonus: pl.fireRateMult / Math.max(0.1, prevShip.rofMult),
+          coolRateMult: pl.coolRateMult || 1.0,
+          plasmaBolts: !!pl.plasmaBolts,
+          missileSalvo: pl.missileSalvo || 1,
+          missileDmgBonus: pl.missileDmgMult / Math.max(0.1, prevShip.ordDmgMult),
+          shieldRegenMult: pl.shieldRegenMult || 1.0,
+          shieldDelay: pl.shieldDelay || 1.6,
+          hullBonus: Math.max(0, pl.maxHull - prevShip.hull),
+          shieldBonus: Math.max(0, pl.maxShield - prevShip.shield),
+          hullRegenRate: pl.hullRegenRate || 0,
+          optionCount: state.optionDrones.length,
+          droneMaxHp: pl.droneMaxHp || 35,
+          cruiseBonus: Math.max(0, pl.cruiseSpeed - prevShip.cruise),
+          abRefillMult: pl.abRefillMult || 1.0,
+          abMultBonus: Math.max(0, pl.abMult - (prevShip.boost / Math.max(1, prevShip.cruise))),
+          scrapMult: pl.scrapMult || 1.0,
+          magnetMult: pl.magnetMult || 1.0
+        };
         saveProfile();
         syncStartModalStats();
         openBaseHangar({
@@ -5564,8 +5902,8 @@
       const cfg = type === 'corvette'
         ? { maxShield: 0, maxHull: Math.round(920 * scaleFactor), speed: 9.5, radius: 62.0, score: 2400, label: 'SCV TARANIS', sub: 'HEAVY CORVETTE' }
         : type === 'bomber'
-        ? { maxShield: Math.round(85 * scaleFactor), maxHull: Math.round(95 * scaleFactor), speed: 54, radius: 19.5, score: 450, label: `ARJUNA ${indexInWave + 1}`, sub: 'SB ASSAULT BOMBER' }
-        : { maxShield: Math.round(42 * scaleFactor), maxHull: Math.round(45 * scaleFactor), speed: 74, radius: 12.5, score: 250, label: `${SQUAD_NAMES[state.wave % SQUAD_NAMES.length]} ${indexInWave + 1}`, sub: 'SF SHAITAN FIGHTER' };
+        ? { maxShield: Math.round(125 * scaleFactor), maxHull: Math.round(135 * scaleFactor), speed: 54, radius: 19.5, score: 450, label: `ARJUNA ${indexInWave + 1}`, sub: 'SB ASSAULT BOMBER' }
+        : { maxShield: Math.round(68 * scaleFactor), maxHull: Math.round(65 * scaleFactor), speed: 74, radius: 12.5, score: 250, label: `${SQUAD_NAMES[state.wave % SQUAD_NAMES.length]} ${indexInWave + 1}`, sub: 'SF SHAITAN FIGHTER' };
 
       const enemy = {
         id: state.nextEnemyId++,
@@ -5583,6 +5921,8 @@
         radius: cfg.radius,
         shield: cfg.maxShield,
         maxShield: cfg.maxShield,
+        shieldHitCooldown: 0,
+        shieldBroken: false,
         hull: cfg.maxHull,
         maxHull: cfg.maxHull,
         score: cfg.score,
@@ -5619,40 +5959,24 @@
       const p = state.player;
       const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quat).normalize();
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat).normalize();
-      const pos = p.pos.clone()
-        .addScaledVector(fwd, 880)
-        .addScaledVector(right, (Math.random() - 0.5) * 140);
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.quat).normalize();
+      // Offset ~30 deg left/right so player deliberately aligns HUD when ready (time to collect scrap / press SPACE!)
+      const sideSign = Math.random() < 0.5 ? -1 : 1;
+      const dir = fwd.clone()
+        .addScaledVector(right, sideSign * (0.52 + Math.random() * 0.22))
+        .addScaledVector(up, (Math.random() - 0.5) * 0.24)
+        .normalize();
 
-      const group = new THREE.Group();
-      group.position.copy(pos);
-
-      const outerMat = new THREE.MeshBasicMaterial({ color: 0x22aaff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-      const outerRing = new THREE.Mesh(new THREE.RingGeometry(44, 62, 36), outerMat);
-      group.add(outerRing);
-
-      const midMat = new THREE.MeshBasicMaterial({ color: 0x66f2ff, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-      const midRing = new THREE.Mesh(new THREE.RingGeometry(24, 38, 32), midMat);
-      group.add(midRing);
-
-      const coreMat = new THREE.MeshBasicMaterial({ color: 0xdffbff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-      const coreDisc = new THREE.Mesh(new THREE.CircleGeometry(22, 28), coreMat);
-      group.add(coreDisc);
-
-      const spokeMat = new THREE.MeshBasicMaterial({ color: 0x88f5ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-      for (let k = 0; k < 10; k++) {
-        const sp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 130), spokeMat);
-        sp.rotation.z = (k / 10) * Math.PI;
-        group.add(sp);
-      }
-
-      const beaconMat = new THREE.MeshBasicMaterial({ color: 0x3ee8ff, wireframe: true, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
-      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(72, 1), beaconMat);
-      group.add(beacon);
-
-      scene.add(group);
-      state.subspaceNode = { group, pos, outerRing, midRing, beacon, radius: 75 };
-      sfx.playJumpIn(true);
-      showBanner('AREA CLEAR — FLY TO SUBSPACE NODE TO RETURN TO BASE!', false);
+      state.subspaceNode = {
+        group: null,
+        dir,
+        alignTimer: 0,
+        charge: 0,
+        aligned: false,
+        lastBeepStep: 0
+      };
+      sfx.playLockBeep(true);
+      showBanner('AREA CLEAR — AIM CROSSHAIR AT SUBSPACE VECTOR TO JUMP (OR PRESS SPACE TO UPGRADE)', false);
       updateDirectivesUI();
     }
 
@@ -5690,8 +6014,12 @@
     function updateDirectivesUI() {
       const list = document.getElementById('directives-list');
       if (state.subspaceNode) {
-        const dist = Math.round(state.subspaceNode.pos.distanceTo(state.player.pos));
-        list.innerHTML = `<div class="directive-row node"><span>FLY TO SUBSPACE NODE</span><span>${dist}m</span></div>`;
+        const sn = state.subspaceNode;
+        if (sn.charge > 0) {
+          list.innerHTML = `<div class="directive-row node"><span>SUBSPACE DRIVE</span><span>${Math.round(sn.charge * 100)}%</span></div>`;
+        } else {
+          list.innerHTML = `<div class="directive-row node"><span>SUBSPACE JUMP VECTOR</span><span>READY</span></div>`;
+        }
         return;
       }
       const counts = { interceptor: 0, bomber: 0, corvette: 0 };
@@ -5707,7 +6035,11 @@
       list.innerHTML = rows.join('');
     }
 
-    function startNewGame(missionOverride) {
+    function startNewGame(missionOverride, resetRun) {
+      if (resetRun) {
+        profile.runCarry = null;
+        saveProfile();
+      }
       if (missionOverride) {
         profile.selectedMission = Math.max(1, Math.min(profile.highestMission, missionOverride));
         saveProfile();
@@ -5759,33 +6091,72 @@
       p.scrapMult = 1.0;
       p.magnetMult = 1.0;
       p.laserBarrels = 2;
+      const sSlots = shipDef.slots || { p1: true, p2: true, s1: true, s2: true };
+      p.hasP1 = !!sSlots.p1;
+      p.hasP2 = !!sSlots.p2;
+      p.hasS1 = !!sSlots.s1;
+      p.hasS2 = !!sSlots.s2;
       p.laserDmgMult = shipDef.dmgMult;
       p.fireRateMult = shipDef.rofMult;
-      p.coolRateMult = 1.0;
+      p.coolRateMult = shipDef.wpnRegenMult || 1.0;
       p.plasmaBolts = false;
       p.primaryWeapon = profile.equippedWeapons.p1 || 'laser';
-      p.primary2Weapon = profile.equippedWeapons.p2 || 'prometheus';
+      p.primary2Weapon = profile.equippedWeapons.p2 || 'vulcan';
       p.missileWeapon = profile.equippedWeapons.s1 || 'fury';
       p.bombWeapon = profile.equippedWeapons.s2 || 'cyclops';
       p.weaponTier = 1;
       p.gradiusLoopRank = 0;
       p.missileSalvo = 1;
       p.missileDmgMult = shipDef.ordDmgMult;
-      p.shieldRegenMult = 1.0;
+      p.shieldRegenMult = shipDef.shdRegenMult || 1.0;
       p.shieldDelay = 1.6;
       p.optionCount = 0;
       p.droneMaxHp = 35;
       p.abMult = shipDef.boost / Math.max(1, shipDef.cruise);
-      p.abRefillMult = 1.0;
+      p.abRefillMult = shipDef.abRegenMult || 1.0;
       p.upgradesTaken = 0;
       p.maxHull = shipDef.hull;
       p.maxShield = shipDef.shield;
       p.maxMissiles = shipDef.maxMissiles;
       p.maxBombs = shipDef.maxBombs;
+      // Restore carried SCRAP & in-run upgrades if continuing alive from previous mission
+      const rc = profile.runCarry;
+      if (rc) {
+        p.scrap = Math.max(0, Math.round(rc.scrap || 0));
+        p.gradiusLoopRank = rc.gradiusLoopRank || 0;
+        p.upgradesTaken = rc.upgradesTaken || 0;
+        p.scrapMult = rc.scrapMult || 1.0;
+        p.magnetMult = rc.magnetMult || 1.0;
+        p.laserBarrels = rc.laserBarrels || 2;
+        p.laserDmgMult = shipDef.dmgMult * (rc.laserDmgBonus || 1.0);
+        p.fireRateMult = shipDef.rofMult * (rc.fireRateBonus || 1.0);
+        p.coolRateMult = rc.coolRateMult || 1.0;
+        p.plasmaBolts = !!rc.plasmaBolts;
+        p.missileSalvo = rc.missileSalvo || 1;
+        p.missileDmgMult = shipDef.ordDmgMult * (rc.missileDmgBonus || 1.0);
+        p.shieldRegenMult = rc.shieldRegenMult || 1.0;
+        p.shieldDelay = rc.shieldDelay || 1.6;
+        p.maxHull = Math.min(240, shipDef.hull + (rc.hullBonus || 0));
+        p.maxShield = Math.min(240, shipDef.shield + (rc.shieldBonus || 0));
+        p.hullRegenRate = rc.hullRegenRate || 0;
+        p.droneMaxHp = rc.droneMaxHp || 35;
+        p.cruiseSpeed = Math.min(105, shipDef.cruise + (rc.cruiseBonus || 0));
+        p.abRefillMult = rc.abRefillMult || 1.0;
+        p.abMult = (shipDef.boost / Math.max(1, shipDef.cruise)) + (rc.abMultBonus || 0);
+        p.boostSpeed = Math.round(p.cruiseSpeed * p.abMult);
+        p.speed = p.cruiseSpeed;
+        const carryDrones = Math.min(3, rc.optionCount || 0);
+        p.optionCount = carryDrones;
+        for (let di = 0; di < carryDrones; di++) {
+          spawnOptionDrone(di);
+        }
+      }
       p.hull = p.maxHull;
       p.shield = p.maxShield;
-      rollGradiusSlots(0);
+      rollGradiusSlots(p.gradiusLoopRank || 0);
       p.shieldHitCooldown = 0;
+      p.shieldBroken = false;
+      p.shieldBreakFlash = 0;
       p.hullRegenRate = 0;
       p.hullHitCooldown = 0;
       p.weaponEnergy = 100;
@@ -6082,7 +6453,7 @@
       const boltGeo = isGatling ? gatlingGeo : (isRail ? railGeo : laserGeo);
       const boltMat = isGatling ? gatlingMat : (isRail ? railMat : (isScatter ? scatterMat : (isOverdrive || isPlasma || p.plasmaBolts ? overdriveLaserMat : playerLaserMat)));
       const wpnDmgMult = isGatling ? 0.62 : (isRail ? 2.05 : (isPlasma ? 1.32 : (isScatter ? 0.90 : 1.0)));
-      const boltDmg = (isOverdrive ? 18 : 16) * wpnDmgMult * p.laserDmgMult * (0.85 + p.gse.g * 0.06);
+      const boltDmg = (isOverdrive ? 13 : 11) * wpnDmgMult * p.laserDmgMult * (0.85 + p.gse.g * 0.06);
 
       // Angular weapon dispersion (cone of fire grows naturally with distance; RMB optical zoom tightens spread by 35%)
       const zoomTighten = pointer.zoomActive ? 0.65 : 1.0;
@@ -6108,12 +6479,15 @@
         mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), shotDir);
         scene.add(mesh);
 
+        const w1Def = getWeaponDef('p1', wpn);
         state.lasers.push({
           fromPlayer: true,
           mesh,
           pos: spawnPos,
           vel: shotDir.clone().multiplyScalar(laserSpeed).addScaledVector(p.vel, 0.25),
           dmg: boltDmg,
+          shieldMult: w1Def.shieldMult || 1.55,
+          hullMult: w1Def.hullMult || 0.65,
           traveled: 0,
           maxRange,
           life: 3.0
@@ -6179,10 +6553,10 @@
     // Primary Bank 2 (RMB Hold): PROMETHEUS HVY — Twin Heavy Anti-Ship Plasma-Disruptor Cannon
     function fireSecondaryGun() {
       const p = state.player;
-      if (p.weaponOverheated) return;
+      if (!p.hasP2 || p.weaponOverheated) return;
       const isOverdrive = p.overdriveTimer > 0;
 
-      const w2 = getWeaponDef('p2', p.primary2Weapon || 'prometheus');
+      const w2 = getWeaponDef('p2', p.primary2Weapon || 'vulcan');
       const baseInterval = isOverdrive ? w2.odInterval : w2.interval;
       const shotInterval = Math.max(0.11, baseInterval / p.fireRateMult);
       const heatRate = isOverdrive ? (100 / (w2.heatDiv * 1.5)) : (100 / w2.heatDiv);
@@ -6225,7 +6599,8 @@
         }
       }
 
-      const offsets = isOverdrive ? [-2.6, -1.1, 1.1, 2.6] : [-2.2, 2.2];
+      const p2Barrels = Math.max(w2.barrels || 2, isOverdrive ? 4 : (p.laserBarrels >= 4 ? 3 : (w2.barrels || 2)));
+      const offsets = p2Barrels >= 4 ? [-2.6, -1.1, 1.1, 2.6] : (p2Barrels === 3 ? [-2.4, 0, 2.4] : [-2.2, 2.2]);
       const boltColor = isOverdrive ? w2.odColor : w2.color;
       const boltMat = new THREE.MeshBasicMaterial({ color: boltColor, blending: THREE.AdditiveBlending });
       const boltDmg = (isOverdrive ? w2.odDmg : w2.dmg) * p.laserDmgMult * (0.85 + p.gse.g * 0.06);
@@ -6254,6 +6629,8 @@
           pos: spawnPos,
           vel: shotDir.clone().multiplyScalar(laserSpeed).addScaledVector(p.vel, 0.25),
           dmg: boltDmg,
+          shieldMult: w2.shieldMult || 0.55,
+          hullMult: w2.hullMult || 1.65,
           traveled: 0,
           maxRange,
           life: 3.2
@@ -6425,7 +6802,7 @@
 
     function fireMissile() {
       const p = state.player;
-      if (p.missiles <= 0 || p.missileCooldown > 0) return;
+      if (!p.hasS1 || p.missiles <= 0 || p.missileCooldown > 0) return;
       const s1 = getWeaponDef('s1', p.missileWeapon || 'fury');
       const salvoCount = Math.min(p.missileSalvo + (s1.salvoBonus || 0), p.missiles);
       p.missiles -= salvoCount;
@@ -6462,6 +6839,8 @@
           targetPart: subLock ? subLock.part : null,
           targetPartIsSub: subLock ? subLock.isSubsystem : false,
           dmg: Math.round((s1.dmg || 95) * p.missileDmgMult),
+          shieldMult: s1.shieldMult || 1.0,
+          hullMult: s1.hullMult || 1.1,
           traveled: 0,
           maxRange: s1.range || PLAYER_MISSILE_RANGE,
           life: 5.8,
@@ -6508,7 +6887,7 @@
     // Secondary Bank 2 (RMB Tap): CYCLOPS BOMB — Heavy Anti-Capital Plasma Bomb with 75m AoE Blast
     function fireBomb() {
       const p = state.player;
-      if (p.bombs <= 0 || p.bombCooldown > 0) return;
+      if (!p.hasS2 || p.bombs <= 0 || p.bombCooldown > 0) return;
       const s2 = getWeaponDef('s2', p.bombWeapon || 'cyclops');
       p.bombs -= 1;
       p.bombCooldown = s2.cooldown || 1.05;
@@ -6542,6 +6921,8 @@
         targetPart: subLock ? subLock.part : null,
         targetPartIsSub: subLock ? subLock.isSubsystem : false,
         dmg: Math.round((s2.dmg || 260) * p.missileDmgMult),
+        shieldMult: s2.shieldMult || 0.85,
+        hullMult: s2.hullMult || 1.40,
         traveled: 0,
         maxRange: s2.range || 820,
         life: 7.8,
@@ -6628,7 +7009,8 @@
       const invAim = state.player.aimQuat.clone().invert();
       const locExp = pos.clone().sub(state.player.pos).applyQuaternion(invAim);
       const expPan = dist < 12 ? 0 : Math.max(-1, Math.min(1, locExp.x / Math.max(28, dist * 0.65)));
-      const expAtt = Math.max(0.24, Math.min(1.0, 1 - (dist / 780) * 0.72));
+      const refDist = big ? 130 : 95;
+      const expAtt = Math.max(0.03, Math.min(1.0, refDist / (refDist + dist * (dist / 220 + 0.85))));
       sfx.playExplosion(big, expPan, expAtt);
     }
 
@@ -6671,7 +7053,7 @@
 
         if (fromPlayer) {
           state.score += isBig ? 100 : 60;
-          addScrap(Math.round((isBig ? 8 : 4) * state.player.scrapMult));
+          addScrap(Math.round((isBig ? 12 : 6) * state.player.scrapMult));
         }
       }
     }
@@ -6705,7 +7087,7 @@
         state.killMarkerTimer = 0.26;
         if (isSubsystem) {
           state.score += 350;
-          addScrap(Math.round(16 * state.player.scrapMult));
+          addScrap(Math.round(24 * state.player.scrapMult));
           if (part.id === 'engines') enemy.speed = 3.5;
           const leftSubs = enemy.subsystems.filter((s) => !s.destroyed).length;
           showBanner(leftSubs > 0
@@ -6718,7 +7100,7 @@
           }
         } else {
           state.score += 180;
-          addScrap(Math.round(8 * state.player.scrapMult));
+          addScrap(Math.round(12 * state.player.scrapMult));
           const leftTur = enemy.turrets.filter((t) => !t.destroyed).length;
           showBanner(`CORVETTE ${part.name} DESTROYED! (${leftTur}/4 LEFT)`, false);
         }
@@ -6735,75 +7117,164 @@
       }
     }
 
-    function damageEnemy(enemy, dmg, hitPos) {
+    function spawnShieldCollapse(origin, radius, isPlayer) {
+      const r = Math.max(8, radius || 12);
+      // 1. Expanding electric cyan-white shockwave ring
+      const swMat = new THREE.MeshBasicMaterial({
+        color: 0x66f4ff,
+        transparent: true,
+        opacity: 0.95,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const swMesh = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.85, 28), swMat);
+      swMesh.position.copy(origin);
+      swMesh.lookAt(camera.position);
+      scene.add(swMesh);
+      state.shockwaves.push({ mesh: swMesh, scale: 1.0, maxScale: r * (isPlayer ? 2.2 : 1.75), life: 0.34, maxLife: 0.34 });
+
+      // 2. Shattering polygonal cyan energy shards flying outward from the collapsed shield shell
+      const shardCount = isPlayer ? 16 : 14;
+      const shardGeo = new THREE.OctahedronGeometry(0.95, 0);
+      for (let i = 0; i < shardCount; i++) {
+        const sMat = new THREE.MeshBasicMaterial({
+          color: i % 3 === 0 ? 0xffffff : (i % 2 === 0 ? 0x55f2ff : 0x18b8ff),
+          transparent: true,
+          opacity: 0.95,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const shard = new THREE.Mesh(shardGeo, sMat);
+        const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+        shard.position.copy(origin).addScaledVector(dir, r * 0.42);
+        shard.scale.set(0.55 + Math.random() * 0.9, 0.16 + Math.random() * 0.25, 1.2 + Math.random() * 1.4);
+        shard.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+        scene.add(shard);
+        const spd = (isPlayer ? 48 : 38) + Math.random() * 58;
+        state.particles.push({
+          mesh: shard,
+          vel: dir.multiplyScalar(spd),
+          life: 0.36 + Math.random() * 0.22,
+          maxLife: 0.58
+        });
+      }
+
+      // 3. Electric plasma sparks + bright flash core
+      spawnSparkBurst(origin, 0x3ee8ff, isPlayer ? 26 : 24, 86);
+      spawnSparkBurst(origin, 0xffffff, 10, 58);
+      spawnImpactFlash(origin, 0x99f6ff, 1.9, r * 0.72, 0.22);
+    }
+
+    function damageEnemy(enemy, dmg, hitPos, wShieldMult, wHullMult) {
+      const sMult = wShieldMult || 1.0;
+      const hMult = wHullMult || 1.0;
       if (!enemy || enemy.dying) return;
       state.hitMarkerTimer = 0.16;
       state.hitStreak = Math.min(12, (state.hitStreak || 0) + 1);
       state.hitStreakTimer = 0.85;
       const prevShield = enemy.shield;
-      enemy.hitFlash = 0.085;
-      enemy.flinch = Math.min(1.0, (enemy.flinch || 0) + (enemy.type === 'corvette' ? 0.08 : 0.62));
+      // Reactive variable-speed evasion when taking fire (sudden AB surge OR airbrake cut-throttle juke!)
       if (enemy.type !== 'corvette') {
-        if ((!enemy.boostCooldown || enemy.boostCooldown <= 0) && Math.random() < 0.45) {
-          enemy.evadeBoostTimer = 1.45 + Math.random() * 0.65;
-          enemy.boostCooldown = 3.4 + Math.random() * 1.6;
+        if (!enemy.throttleReactCooldown || enemy.throttleReactCooldown <= 0) {
+          enemy.throttleReactCooldown = 1.55 + Math.random() * 1.05;
           enemy.aiState = 'breakaway';
-          enemy.aiStateTimer = 2.0 + Math.random() * 0.9;
+          enemy.evadeSide = Math.random() < 0.5 ? 1 : -1;
+          enemy.evadeClimb = (Math.random() < 0.5 ? 1 : -1) * (0.42 + Math.random() * 0.55);
+          if (Math.random() < 0.58) {
+            // Sudden Afterburner Surge escape
+            enemy.evadeThrottleMode = 'surge';
+            enemy.evadeBrakeTimer = 0;
+            enemy.evadeBoostTimer = 1.35 + Math.random() * 0.75;
+            enemy.boostCooldown = 2.6 + Math.random() * 1.3;
+            enemy.aiStateTimer = 1.9 + Math.random() * 0.85;
+          } else {
+            // Sudden Airbrake / Cut-Throttle high-G juke (forces player to overshoot!)
+            enemy.evadeThrottleMode = 'brake';
+            enemy.evadeBoostTimer = 0;
+            enemy.evadeBrakeTimer = 0.95 + Math.random() * 0.55;
+            enemy.postBrakeSurge = true;
+            enemy.aiStateTimer = 1.75 + Math.random() * 0.8;
+          }
+        } else if (enemy.aiState !== 'breakaway' && Math.random() < 0.30) {
+          enemy.aiState = 'breakaway';
+          enemy.aiStateTimer = 1.6 + Math.random() * 0.9;
           enemy.evadeSide = Math.random() < 0.5 ? 1 : -1;
           enemy.evadeClimb = (Math.random() - 0.5) * 0.9;
-        } else if (enemy.aiState !== 'breakaway' && Math.random() < 0.25) {
-          enemy.aiState = 'breakaway';
-          enemy.aiStateTimer = 1.8 + Math.random() * 1.0;
-          enemy.evadeSide = Math.random() < 0.5 ? 1 : -1;
-          enemy.evadeClimb = (Math.random() - 0.5) * 0.85;
         }
       }
       const aliveSubs = enemy.subsystems ? enemy.subsystems.filter((s) => !s.destroyed).length : 0;
       let hitKind = 'hull';
       if (enemy.shield > 0) {
-        const absorbed = Math.min(enemy.shield, dmg);
+        // Shield hit: flash ONLY the shield bubble (never the hull!)
+        const effShieldDmg = dmg * sMult;
+        const absorbed = Math.min(enemy.shield, effShieldDmg);
         enemy.shield -= absorbed;
-        const rem = dmg - absorbed;
-        enemy.hull -= rem;
-        enemy.shieldFlash = 0.24;
-        enemy.hitFlashColor = 0x77f2ff;
+        const spillFrac = effShieldDmg > 0 ? Math.max(0, (effShieldDmg - absorbed) / effShieldDmg) : 0;
+        // Shield absorbs the brunt of the breaking blow (30% reduced bleed-through; non-bomb hits cannot 1-shot a healthy hull through shield)
+        const spillDmg = dmg * spillFrac * hMult * 0.30;
+        if (spillDmg > 0) {
+          const isHeavyBomb = dmg >= 150;
+          enemy.hull -= spillDmg;
+          if (!isHeavyBomb && enemy.hull < 1 && enemy.hull + spillDmg > enemy.maxHull * 0.25) {
+            enemy.hull = 1;
+          }
+        }
+        enemy.shieldFlash = 0.28;
+        enemy.hitFlash = 0;
+        enemy.flinch = Math.min(1.0, (enemy.flinch || 0) + (enemy.type === 'corvette' ? 0.04 : 0.24));
         hitKind = 'shield';
         state.hitMarkerKind = 'shield';
-        spawnSparkBurst(hitPos, 0x3ee8ff, 9, 46);
-        spawnImpactFlash(hitPos, 0x66eeff, 0.75, 2.8, 0.10);
+        spawnSparkBurst(hitPos, 0x3ee8ff, 10, 48);
+        spawnImpactFlash(hitPos, 0x66eeff, 0.82, 3.0, 0.11);
+        enemy.shieldHitCooldown = 2.6;
         if (prevShield > 0 && enemy.shield <= 0) {
-          enemy.shieldFlash = 0.40;
+          enemy.shield = 0;
+          enemy.shieldBroken = true;
+          enemy.shieldHitCooldown = 8.5; // Blowout penalty: much longer unhit delay before shield can restart
+          enemy.shieldFlash = 0.32;
           hitKind = 'shieldBreak';
           state.hitMarkerKind = 'shieldBreak';
           state.hitMarkerTimer = 0.22;
-          state.fovPunch = Math.max(state.fovPunch, 1.5);
-          spawnSparkBurst(enemy.pos, 0x3ee8ff, 20, 74);
-          spawnSparkBurst(enemy.pos, 0xffffff, 8, 52);
-          spawnImpactFlash(enemy.pos, 0x99f6ff, 1.6, 8.2, 0.18);
+          state.fovPunch = Math.max(state.fovPunch, 1.8);
+          spawnShieldCollapse(enemy.pos, enemy.radius, false);
         }
       } else {
-        const hullMult = aliveSubs > 0 ? 0.65 : 1.0;
-        enemy.hull -= dmg * hullMult;
+        // Bare hull hit: flash ONLY the hull (never the shield!)
+        const subArmorMult = aliveSubs > 0 ? 0.65 : 1.0;
+        enemy.hull -= dmg * hMult * subArmorMult;
         if (aliveSubs > 0) {
           const hullFloor = Math.ceil(enemy.maxHull * 0.15);
           if (enemy.hull < hullFloor) enemy.hull = hullFloor;
         }
-        enemy.hitFlashColor = 0xffffff;
+        enemy.shieldFlash = 0;
+        if (enemy.maxShield > 0) {
+          enemy.shieldHitCooldown = enemy.shieldBroken ? 8.5 : 2.6;
+        }
+        enemy.hitFlash = 0.11;
+        enemy.hitFlashColor = 0xffbb55;
+        enemy.flinch = Math.min(1.0, (enemy.flinch || 0) + (enemy.type === 'corvette' ? 0.10 : 0.68));
         hitKind = 'hull';
         state.hitMarkerKind = 'hull';
-        spawnSparkBurst(hitPos, 0xff9433, 10, 52);
-        spawnSparkBurst(hitPos, 0xffffff, 4, 34);
-        spawnImpactFlash(hitPos, 0xffcc66, 0.7, 3.0, 0.095);
+        spawnSparkBurst(hitPos, 0xff9433, 12, 54);
+        spawnSparkBurst(hitPos, 0xffffff, 5, 36);
+        spawnImpactFlash(hitPos, 0xffcc66, 0.75, 3.2, 0.10);
       }
 
       if (enemy.hull <= 0) {
+        enemy.shield = 0;
+        enemy.shieldFlash = 0;
+        if (enemy.mesh && enemy.mesh.shieldHit) {
+          enemy.mesh.shieldHit.material.opacity = 0;
+          if (enemy.mesh.shieldHit.userData.shellMat) enemy.mesh.shieldHit.userData.shellMat.opacity = 0;
+        }
         const isBig = enemy.type === 'corvette';
         state.killMarkerTimer = 0.30;
         state.hitMarkerTimer = 0.26;
         state.hitMarkerKind = 'kill';
         sfx.playHit(false, 'kill', 0);
 
-        const totalScrap = enemy.type === 'corvette' ? 52 : (enemy.type === 'bomber' ? 22 : 10);
+        const totalScrap = enemy.type === 'corvette' ? 85 : (enemy.type === 'bomber' ? 34 : 16);
         addScrap(Math.round(totalScrap * state.player.scrapMult));
         state.kills++;
         state.comboTimer = 5.0;
@@ -6852,21 +7323,42 @@
     function damagePlayer(dmg) {
       if (state.mode !== 'playing') return;
       const p = state.player;
-      p.shieldHitCooldown = p.shieldDelay;
+      const prevShield = p.shield;
       const prevHull = p.hull;
+      const blowoutDelay = Math.max(5.5, p.shieldDelay * 3.4);
+      let justBrokeShield = false;
       if (p.shield > 0) {
         const absorbed = Math.min(p.shield, dmg);
         p.shield = Math.max(0, p.shield - absorbed);
-        p.hull = Math.max(0, p.hull - (dmg - absorbed));
-        p.shieldFlash = 0.25;
+        const excess = dmg - absorbed;
+        if (p.shield <= 0 && prevShield > 0) {
+          // Player Shield Collapse! Blowout VFX + reduced bleed-through + long unhit recovery delay
+          justBrokeShield = true;
+          p.shieldBroken = true;
+          p.shieldHitCooldown = blowoutDelay;
+          p.shieldBreakFlash = 0.58;
+          p.shieldFlash = 0.36;
+          p.hull = Math.max(0, p.hull - excess * 0.45);
+          state.shake = Math.min(2.6, state.shake + 1.25);
+          state.fovPunch = Math.max(state.fovPunch, 2.6);
+          spawnShieldCollapse(p.pos, 10.5, true);
+          sfx.playHit(false, 'shieldBreak', 0);
+          showBanner('SHIELD COLLAPSED — EVADE TO RECHARGE!', true);
+        } else {
+          p.shieldHitCooldown = p.shieldDelay;
+          p.shieldFlash = 0.25;
+        }
       } else {
         p.hull = Math.max(0, p.hull - dmg);
+        p.shieldHitCooldown = p.shieldBroken ? blowoutDelay : p.shieldDelay;
       }
       if (p.hull < prevHull) {
         p.hullHitCooldown = 6.0;
       }
-      state.shake = Math.min(2.2, state.shake + 0.65);
-      sfx.playHit(true);
+      if (!justBrokeShield) {
+        state.shake = Math.min(2.2, state.shake + 0.65);
+        sfx.playHit(true);
+      }
 
       if (p.hull <= 0) {
         triggerGameOver();
@@ -6928,6 +7420,9 @@
 
     function triggerGameOver() {
       state.mode = 'dying';
+      // Death clears carried SCRAP and in-run upgrades for the next fresh run
+      profile.runCarry = null;
+      saveProfile();
       pointer.firing = false;
       pointer.firing2 = false;
       pointer.lmbDown = false;
@@ -7185,9 +7680,68 @@
         }
       }
 
+      if (p.shieldBreakFlash > 0) {
+        p.shieldBreakFlash = Math.max(0, p.shieldBreakFlash - dt);
+      }
+      if (p.upgradeWaveTimer > 0) {
+        p.upgradeWaveTimer = Math.max(0, p.upgradeWaveTimer - dt);
+        const totalDur = 0.68;
+        const elapsedW = totalDur - p.upgradeWaveTimer;
+        const norm = Math.min(1, elapsedW / totalDur);
+        // Brief clean hull flash (peaks fast then fades)
+        const hullGlow = Math.sin(Math.min(1, norm * 1.45) * Math.PI) * (norm < 0.72 ? 1 : 0);
+        if (playerModel.hullMats) {
+          for (const hm of playerModel.hullMats) {
+            hm.emissive.setHex(0x48d8ff);
+            hm.emissiveIntensity = hullGlow * 0.95;
+          }
+        }
+        if (playerModel.upgradeLight) {
+          playerModel.upgradeLight.position.y = -2.4 + norm * 5.6;
+          playerModel.upgradeLight.intensity = hullGlow * 4.2;
+        }
+        // 3 staggered horizontal rings sweeping from below ship -> upward past canopy
+        if (playerModel.upgradeWaves) {
+          for (const w of playerModel.upgradeWaves) {
+            const localT = (elapsedW - w.delay) / 0.44;
+            if (localT > 0 && localT < 1) {
+              w.mesh.visible = true;
+              w.mesh.position.set(0, -2.5 + localT * 5.8, 0.2);
+              const sc = 0.72 + localT * 0.62;
+              w.mesh.scale.set(sc, sc * 0.92, 1);
+              w.mat.opacity = Math.sin(localT * Math.PI) * 0.88;
+            } else {
+              w.mesh.visible = false;
+              w.mat.opacity = 0;
+            }
+          }
+        }
+      } else if (playerModel.upgradeWaves && playerModel.upgradeWaves[0] && playerModel.upgradeWaves[0].mesh.visible) {
+        for (const w of playerModel.upgradeWaves) {
+          w.mesh.visible = false;
+          w.mat.opacity = 0;
+        }
+        if (playerModel.hullMats) {
+          for (const hm of playerModel.hullMats) hm.emissiveIntensity = 0;
+        }
+        if (playerModel.upgradeLight) playerModel.upgradeLight.intensity = 0;
+      } else if (playerModel.upgradeLight && playerModel.upgradeLight.intensity > 0) {
+        playerModel.upgradeLight.intensity = 0;
+        if (playerModel.hullMats) {
+          for (const hm of playerModel.hullMats) hm.emissiveIntensity = 0;
+        }
+      }
+      if (state.powerupPopup) {
+        state.powerupPopup.timer -= dt;
+        if (state.powerupPopup.timer <= 0) state.powerupPopup = null;
+      }
       if (p.shieldHitCooldown > 0) {
-        p.shieldHitCooldown -= dt;
+        p.shieldHitCooldown = Math.max(0, p.shieldHitCooldown - dt);
       } else if (p.shield < p.maxShield) {
+        if (p.shieldBroken) {
+          p.shieldBroken = false;
+          showBanner('SHIELD GENERATOR ONLINE — RECHARGING', false);
+        }
         p.shield = Math.min(p.maxShield, p.shield + 6.0 * p.shieldRegenMult * dt);
       }
       if (p.hullHitCooldown > 0) {
@@ -7231,6 +7785,11 @@
           yawStep += -sx * 2.15 * pointer.sensScale * dt;
           pitchStep += -sy * 1.75 * pointer.sensScale * dt;
         }
+        // Arrow keys backup steering (handy in Canvas preview)
+        if (keys['ArrowLeft']) yawStep += 2.2 * dt;
+        if (keys['ArrowRight']) yawStep -= 2.2 * dt;
+        if (keys['ArrowUp']) pitchStep += 1.85 * dt;
+        if (keys['ArrowDown']) pitchStep -= 1.85 * dt;
         if (Math.abs(pointer.smoothDx) < 0.02) pointer.smoothDx = 0;
         if (Math.abs(pointer.smoothDy) < 0.02) pointer.smoothDy = 0;
       }
@@ -7357,7 +7916,7 @@
           pk.pos.sub(shift);
           pk.mesh.position.sub(shift);
         }
-        if (state.subspaceNode) {
+        if (state.subspaceNode && state.subspaceNode.group && state.subspaceNode.pos) {
           state.subspaceNode.pos.sub(shift);
           state.subspaceNode.group.position.sub(shift);
         }
@@ -7617,6 +8176,12 @@
       for (let ei = state.enemies.length - 1; ei >= 0; ei--) {
         const e = state.enemies[ei];
         if (e.dying) {
+          e.shield = 0;
+          e.shieldFlash = 0;
+          if (e.mesh.shieldHit) {
+            e.mesh.shieldHit.material.opacity = 0;
+            if (e.mesh.shieldHit.userData.shellMat) e.mesh.shieldHit.userData.shellMat.opacity = 0;
+          }
           e.deathTimer -= dt;
           e.pos.addScaledVector(e.vel, dt);
           e.mesh.root.position.copy(e.pos);
@@ -7663,18 +8228,31 @@
         }
         e.aiPhase += dt;
         if (e.firingAtPlayerTimer > 0) e.firingAtPlayerTimer -= dt;
-        if (e.shield < e.maxShield) e.shield = Math.min(e.maxShield, e.shield + 2.2 * dt);
+        if (e.shieldHitCooldown > 0) {
+          e.shieldHitCooldown = Math.max(0, e.shieldHitCooldown - dt);
+        } else if (e.maxShield > 0 && e.shield < e.maxShield) {
+          if (e.shieldBroken) e.shieldBroken = false;
+          e.shield = Math.min(e.maxShield, e.shield + 3.2 * dt);
+        }
         if (e.shieldFlash > 0) {
-          e.shieldFlash -= dt;
-          e.mesh.shieldHit.material.opacity = Math.max(0, e.shieldFlash * 2.5);
+          e.shieldFlash = Math.max(0, e.shieldFlash - dt);
+          const sf = Math.min(1, e.shieldFlash / 0.28);
+          e.mesh.shieldHit.material.opacity = sf * 0.92;
+          if (e.mesh.shieldHit.userData.shellMat) {
+            e.mesh.shieldHit.userData.shellMat.opacity = sf * 0.28;
+          }
+          e.mesh.shieldHit.rotation.y += dt * 4.5;
         } else {
           e.mesh.shieldHit.material.opacity = 0;
+          if (e.mesh.shieldHit.userData.shellMat) {
+            e.mesh.shieldHit.userData.shellMat.opacity = 0;
+          }
         }
         if (e.hitFlash > 0) {
           e.hitFlash = Math.max(0, e.hitFlash - dt);
           if (e.mesh.hullMat) {
-            e.mesh.hullMat.emissive.setHex(e.hitFlashColor || 0xffffff);
-            e.mesh.hullMat.emissiveIntensity = (e.hitFlash / 0.085) * 2.6;
+            e.mesh.hullMat.emissive.setHex(e.hitFlashColor || 0xffbb55);
+            e.mesh.hullMat.emissiveIntensity = (e.hitFlash / 0.11) * 2.8;
           }
         } else if (e.mesh.hullMat && e.mesh.hullMat.emissiveIntensity > 0) {
           e.mesh.hullMat.emissiveIntensity = 0;
@@ -7727,6 +8305,17 @@
         } else {
           // Ace-pilot dogfight AI: refuses head-on jousting, peels off your gun-line with AB, and carves wide 3D arcs to your 6 o'clock!
           if (e.evadeBoostTimer > 0) e.evadeBoostTimer = Math.max(0, e.evadeBoostTimer - dt);
+          if (e.evadeBrakeTimer > 0) {
+            e.evadeBrakeTimer = Math.max(0, e.evadeBrakeTimer - dt);
+            if (e.evadeBrakeTimer <= 0 && e.postBrakeSurge) {
+              // Whip out of the airbrake juke with a sudden counter-surge!
+              e.postBrakeSurge = false;
+              e.evadeThrottleMode = 'surge';
+              e.evadeBoostTimer = 0.85 + Math.random() * 0.45;
+              e.evadeSide = -(e.evadeSide || 1);
+            }
+          }
+          if (e.throttleReactCooldown > 0) e.throttleReactCooldown = Math.max(0, e.throttleReactCooldown - dt);
           if (e.boostCooldown > 0) e.boostCooldown = Math.max(0, e.boostCooldown - dt);
           if (!e.aiState) {
             e.aiState = Math.random() < 0.78 ? 'tailChase' : 'attack';
@@ -7874,42 +8463,67 @@
           e.pos.addScaledVector(e.vel, dt);
           if (e.jumpTimer <= 0) e.mesh.root.scale.setScalar(e.baseScale);
         } else {
+          const isBraking = e.type !== 'corvette' && (e.evadeBrakeTimer > 0);
           const targetQ = tmpQ1.setFromUnitVectors(new THREE.Vector3(0, 0, -1), desiredDir);
-          const turnRate = e.type === 'corvette' ? 0.14 : (e.type === 'bomber' ? 1.95 : 2.45);
+          const baseTurn = e.type === 'corvette' ? 0.14 : (e.type === 'bomber' ? 1.95 : 2.48);
+          const turnRate = isBraking ? baseTurn * 1.42 : baseTurn;
           e.quat.slerp(targetQ, Math.min(1, dt * turnRate));
           eFwd.set(0, 0, -1).applyQuaternion(e.quat);
 
-          // Real Enemy Afterburner (AB) Energy System for Fighters & Bombers!
+          // Dynamic Variable-Speed Throttle & Real Enemy Afterburner (AB) System!
           let speedMult = 1.0;
+          e.isBraking = false;
           if (e.type === 'corvette') {
             speedMult = dist > 620 ? 1.8 : 1.0;
             e.abBoosting = false;
           } else {
             const pFwdCheck = tmpV3.set(0, 0, -1).applyQuaternion(p.quat);
             const isBehindP = dirToPlayer.dot(pFwdCheck) > 0.32;
-            const wantsAB = (e.evadeBoostTimer > 0)
-              || (e.aiState === 'breakaway')
-              || (dist > 480)
-              || (e.aiState === 'tailChase' && !isBehindP && dist > 145);
-            if (e.abOverheated && e.abEnergy >= 38) e.abOverheated = false;
-            if (wantsAB && !e.abOverheated && e.abEnergy > 2) {
-              e.abBoosting = true;
-              e.abEnergy = Math.max(0, e.abEnergy - (e.type === 'bomber' ? 34 : 28) * dt);
-              if (e.abEnergy <= 0) {
-                e.abOverheated = true;
-                e.abBoosting = false;
-              }
-            } else {
+            const turnAlign = Math.max(0, eFwd.dot(desiredDir));
+            const turnThrottle = 0.72 + 0.28 * turnAlign; // naturally slow into tight turns, accelerate out!
+            const rhythmWave = Math.sin(e.aiPhase * 0.92 + ((e.id || 1) % 7) * 1.1) * 0.15;
+
+            if (isBraking) {
+              // Sudden airbrake / cut-throttle high-G juke
+              e.isBraking = true;
               e.abBoosting = false;
-              e.abEnergy = Math.min(100, e.abEnergy + (e.type === 'bomber' ? 16 : 20) * dt);
+              e.abEnergy = Math.min(100, e.abEnergy + (e.type === 'bomber' ? 24 : 28) * dt);
+              speedMult = (e.type === 'bomber' ? 0.48 : 0.40);
+            } else {
+              const wantsAB = (e.evadeBoostTimer > 0)
+                || (e.aiState === 'breakaway' && e.evadeThrottleMode !== 'brake')
+                || (dist > 480)
+                || (e.aiState === 'tailChase' && !isBehindP && dist > 165);
+              if (e.abOverheated && e.abEnergy >= 34) e.abOverheated = false;
+              if (wantsAB && !e.abOverheated && e.abEnergy > 2) {
+                e.abBoosting = true;
+                e.abEnergy = Math.max(0, e.abEnergy - (e.type === 'bomber' ? 32 : 26) * dt);
+                if (e.abEnergy <= 0) {
+                  e.abOverheated = true;
+                  e.abBoosting = false;
+                }
+              } else {
+                e.abBoosting = false;
+                e.abEnergy = Math.min(100, e.abEnergy + (e.type === 'bomber' ? 18 : 22) * dt);
+              }
+              if (e.abBoosting) {
+                const surgeBonus = e.evadeBoostTimer > 0 ? 0.16 : 0;
+                speedMult = (e.type === 'bomber' ? 1.52 : 1.64) + surgeBonus;
+              } else if (e.aiState === 'attack') {
+                // Fast slashing approach at range, throttle back slightly in firing window
+                const attackBase = dist < 260 ? 0.78 : 1.14;
+                speedMult = Math.max(0.58, (attackBase + rhythmWave) * turnThrottle);
+              } else if (e.aiState === 'tailChase') {
+                const chaseBase = isBehindP && dist < 320 ? 0.94 : 1.16;
+                speedMult = Math.max(0.62, (chaseBase + rhythmWave) * turnThrottle);
+              } else {
+                speedMult = Math.max(0.60, (0.98 + rhythmWave) * turnThrottle);
+              }
             }
-            speedMult = e.abBoosting
-              ? (e.type === 'bomber' ? 1.50 : 1.60)
-              : (e.aiState === 'tailChase' ? 1.12 : 1.0);
           }
 
           const targetSpd = e.speed * speedMult;
-          const accelRate = e.abBoosting ? 5.2 : 3.2;
+          const accelRate = e.isBraking ? 6.8 : (e.abBoosting ? 5.8 : 3.6);
           e.curSpeed = (e.curSpeed !== undefined) ? (e.curSpeed + (targetSpd - e.curSpeed) * Math.min(1, dt * accelRate)) : targetSpd;
           e.vel.copy(eFwd).multiplyScalar(e.curSpeed);
           if (!e.smoothVel) e.smoothVel = e.vel.clone();
@@ -7950,16 +8564,21 @@
         // Animate 3D Enemy Engine & Afterburner Flames (blue-white cruise -> fiery orange-gold AB plume!)
         if (e.mesh.flames && e.mesh.flames.length > 0) {
           const isAB = !!e.abBoosting && e.jumpTimer <= 0;
-          const eFlameLen = isAB ? 2.55 : (e.jumpTimer > 0 ? 1.85 : 0.95);
-          const eFlameRad = isAB ? 1.55 : 0.92;
+          const isBrk = !!e.isBraking && e.jumpTimer <= 0;
+          const spdRatio = e.speed > 0 && e.curSpeed !== undefined ? Math.max(0.35, Math.min(1.4, e.curSpeed / e.speed)) : 1.0;
+          const eFlameLen = isAB ? 2.65 : (isBrk ? 0.34 : (e.jumpTimer > 0 ? 1.85 : (0.95 * spdRatio)));
+          const eFlameRad = isAB ? 1.58 : (isBrk ? 0.62 : (0.92 * Math.min(1.15, Math.max(0.7, spdRatio))));
           for (let fi = 0; fi < e.mesh.flames.length; fi++) {
             const fl = e.mesh.flames[fi];
-            const jitter = 0.86 + Math.random() * (isAB ? 0.42 : 0.16);
+            const jitter = 0.86 + Math.random() * (isAB ? 0.44 : (isBrk ? 0.08 : 0.16));
             fl.mesh.scale.set(eFlameRad, eFlameLen * jitter, eFlameRad);
             fl.mesh.position.z = fl.baseZ + eFlameLen * (fl.isOuter ? 1.15 : 0.78);
             if (isAB) {
               fl.mesh.material.color.setHex(fl.isOuter ? (Math.random() > 0.4 ? 0xff3b14 : 0xff6a00) : 0xffe84a);
-              fl.mesh.material.opacity = fl.isOuter ? 0.95 : 1.0;
+              fl.mesh.material.opacity = fl.isOuter ? 0.96 : 1.0;
+            } else if (isBrk) {
+              fl.mesh.material.color.setHex(fl.isOuter ? 0x2277aa : 0x88ccff);
+              fl.mesh.material.opacity = fl.isOuter ? 0.32 : 0.45;
             } else {
               fl.mesh.material.color.setHex(fl.isOuter ? 0x44d8ff : 0xffffff);
               fl.mesh.material.opacity = fl.isOuter ? 0.78 : 0.92;
@@ -8236,7 +8855,7 @@
                 const locL = tmpV2.copy(l.pos).sub(e.pos).applyQuaternion(invQ);
                 if (Math.abs(locL.x) < 40 && Math.abs(locL.y) < 14.5 && Math.abs(locL.z) < 70) {
                   state.shotsHit++;
-                  damageEnemy(e, l.dmg, l.pos);
+                  damageEnemy(e, l.dmg, l.pos, l.shieldMult, l.hullMult);
                   hit = true;
                   break;
                 }
@@ -8248,7 +8867,7 @@
               const hitR = e.radius + hitPad;
               if (dSqE < hitR * hitR) {
                 state.shotsHit++;
-                damageEnemy(e, l.dmg, l.pos);
+                damageEnemy(e, l.dmg, l.pos, l.shieldMult, l.hullMult);
                 hit = true;
                 break;
               }
@@ -8365,7 +8984,7 @@
               const d = origin.distanceTo(oe.pos);
               if (d < r + (oe.radius || 8)) {
                 const falloff = Math.max(0.28, 1 - d / (r + (oe.radius || 8)));
-                damageEnemy(oe, Math.round(m.dmg * 0.65 * falloff), oe.pos);
+                damageEnemy(oe, Math.round(m.dmg * 0.65 * falloff), oe.pos, m.shieldMult, m.hullMult);
               }
             }
             for (let ai = state.asteroids.length - 1; ai >= 0; ai--) {
@@ -8418,7 +9037,7 @@
                   splashedPart = true;
                 }
               }
-              if (!splashedPart) damageEnemy(e, m.dmg, m.pos);
+              if (!splashedPart) damageEnemy(e, m.dmg, m.pos, m.shieldMult, m.hullMult);
               spawnExplosion(m.pos, !!m.isBomb);
               applyBombSplash(m.pos, e.id);
               exploded = true;
@@ -8636,20 +9255,36 @@
         }
       }
 
-      // Subspace Node Animation & Extraction Check
+      // Subspace Jump Vector: Center Crosshair inside Dashed Box (>1s silent hold) -> Drive Charge (0% -> 100%)
       if (state.subspaceNode) {
         const sn = state.subspaceNode;
-        sn.group.lookAt(camera.position);
-        sn.outerRing.rotation.z += dt * 1.4;
-        sn.midRing.rotation.z -= dt * 2.2;
-        sn.beacon.rotation.y += dt * 0.9;
-        sn.beacon.rotation.x += dt * 0.5;
-        const distToNode = sn.pos.distanceTo(p.pos);
-        updateDirectivesUI();
-        if (distToNode < sn.radius) {
-          triggerSubspaceJumpOut();
-          return;
+        const farPos = p.pos.clone().addScaledVector(sn.dir, 2000);
+        const proj = projectToScreen(farPos);
+        const cxNow = hudCanvas.width / 2;
+        const cyNow = hudCanvas.height / 2;
+        const hitHalf = 42;
+        sn.aligned = !!(proj.inFront && Math.abs(proj.x - cxNow) <= hitHalf && Math.abs(proj.y - cyNow) <= hitHalf);
+
+        if (sn.aligned) {
+          sn.alignTimer += dt;
+          if (sn.alignTimer >= 1.0) {
+            sn.charge = Math.min(1, sn.charge + dt / 2.2);
+            const step = Math.floor(sn.charge * 5);
+            if (step > sn.lastBeepStep && step < 5) {
+              sn.lastBeepStep = step;
+              sfx.playLockBeep(step >= 4);
+            }
+            if (sn.charge >= 1.0) {
+              triggerSubspaceJumpOut();
+              return;
+            }
+          }
+        } else {
+          sn.alignTimer = 0;
+          sn.charge = Math.max(0, sn.charge - dt * 0.65);
+          sn.lastBeepStep = Math.floor(sn.charge * 5);
         }
+        updateDirectivesUI();
       } else if (state.enemies.length === 0) {
         // Next Wave or Spawn Subspace Node after Mission's final wave!
         state.waveClearTimer += dt;
@@ -8793,8 +9428,21 @@
         hudCtx.fillText((p.overdriveTimer > 0 ? 'OD ' : 'WEP ') + Math.round(p.weaponEnergy) + '%', cx + arcR + 18, cy - 8);
       }
       hudCtx.font = 'bold 10px Consolas, monospace';
-      hudCtx.fillStyle = shdArcColor;
-      hudCtx.fillText('SHD ' + Math.round(shdRatioHud * 100) + '%', cx + arcR + 18, cy + 5);
+      hudCtx.fillStyle = p.shieldBroken ? (shdLowBlink ? '#ff3b3b' : '#ff8c2b') : shdArcColor;
+      hudCtx.fillText(p.shieldBroken ? 'SHD DOWN' : ('SHD ' + Math.round(shdRatioHud * 100) + '%'), cx + arcR + 18, cy + 5);
+
+      // Player Shield Collapse full-screen cyan-white shatter flash vignette
+      if (p.shieldBreakFlash > 0) {
+        const bf = Math.min(1, p.shieldBreakFlash / 0.58);
+        hudCtx.save();
+        const grad = hudCtx.createRadialGradient(cx, cy, Math.min(w, h) * 0.22, cx, cy, Math.max(w, h) * 0.68);
+        grad.addColorStop(0, 'rgba(62, 232, 255, 0)');
+        grad.addColorStop(0.65, `rgba(62, 232, 255, ${(bf * 0.24).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(180, 248, 255, ${(bf * 0.52).toFixed(3)})`);
+        hudCtx.fillStyle = grad;
+        hudCtx.fillRect(0, 0, w, h);
+        hudCtx.restore();
+      }
       hudCtx.font = '10px Consolas, monospace';
       hudCtx.fillStyle = (p.missiles <= 4 && p.bombs <= 1) ? '#ffb833' : '#9be8ad';
       hudCtx.fillText(`MSL ${p.missiles} · BMB ${p.bombs}`, cx + arcR + 18, cy + 18);
@@ -8809,6 +9457,49 @@
       hudCtx.stroke();
       hudCtx.fillStyle = hullColor;
       hudCtx.fillText(String(Math.ceil(p.hull)), cx, cy + arcR * 0.72 + 4);
+
+      // Clean 10-second Power-Up Ready / Upgraded Callout right inside the top opening of the central HUD arc (unobtrusive!)
+      if (state.powerupPopup && state.powerupPopup.timer > 0) {
+        const pop = state.powerupPopup;
+        const isUpgraded = pop.mode === 'upgraded';
+        const elapsedPop = pop.maxTimer - pop.timer;
+        const fadeIn = Math.min(1, elapsedPop / 0.16);
+        const fadeOut = Math.min(1, pop.timer / 0.65);
+        const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut));
+        const popY = cy - arcR - 10;
+        const line1 = (isUpgraded ? 'UPGRADED  ·  ' : '[SPACE]  ') + pop.title;
+        const line2 = pop.desc;
+        const accentCol = isUpgraded ? '#66e8ff' : '#ffd24d';
+
+        hudCtx.save();
+        hudCtx.globalAlpha = alpha;
+        hudCtx.font = 'bold 11px Consolas, monospace';
+        const w1 = hudCtx.measureText(line1).width;
+        hudCtx.font = '10px Consolas, monospace';
+        const w2 = hudCtx.measureText(line2).width;
+        const boxW = Math.max(196, Math.max(w1, w2) + 22);
+        const boxH = 34;
+        const bx = cx - boxW / 2;
+        const by = popY - boxH / 2;
+
+        // Ultra-subtle dark glass backing (no loud bright border blocking sightline)
+        hudCtx.fillStyle = 'rgba(2, 10, 12, 0.48)';
+        hudCtx.fillRect(bx, by, boxW, boxH);
+
+        // Thin hairline bottom timer bar
+        const frac = Math.max(0, Math.min(1, pop.timer / pop.maxTimer));
+        hudCtx.fillStyle = isUpgraded ? 'rgba(102, 232, 255, 0.55)' : 'rgba(255, 210, 77, 0.62)';
+        hudCtx.fillRect(bx, by + boxH - 1.5, boxW * frac, 1.5);
+
+        hudCtx.textAlign = 'center';
+        hudCtx.font = 'bold 11px Consolas, monospace';
+        hudCtx.fillStyle = accentCol;
+        hudCtx.fillText(line1, cx, by + 13);
+        hudCtx.font = '10px Consolas, monospace';
+        hudCtx.fillStyle = 'rgba(225, 248, 238, 0.90)';
+        hudCtx.fillText(line2, cx, by + 27);
+        hudCtx.restore();
+      }
       if (p.hullRegenRate > 0 && p.hull < p.maxHull && p.hullHitCooldown <= 0 && (Math.floor(state.elapsed * 3) % 2 === 0)) {
         hudCtx.fillStyle = '#39ff5a';
         hudCtx.fillText('+', cx + 22, cy + arcR * 0.72 + 4);
@@ -8998,32 +9689,63 @@
         }
       }
 
-      // 2c. Subspace Extraction Node Waypoint (cyan diamond + off-screen directional arrow!)
+      // 2c. Subspace Jump Vector Dashed Virtual Frame (虛框) + 1s Align & 0-100% Drive Charge
       if (state.subspaceNode) {
         const sn = state.subspaceNode;
-        const snDist = Math.round(sn.pos.distanceTo(p.pos));
-        const proj = projectToScreen(sn.pos);
-        const onScreen = proj.inFront && proj.x > 40 && proj.x < w - 40 && proj.y > 40 && proj.y < h - 40;
+        const farPos = p.pos.clone().addScaledVector(sn.dir, 2000);
+        const proj = projectToScreen(farPos);
+        const onScreen = proj.inFront && proj.x > 48 && proj.x < w - 48 && proj.y > 48 && proj.y < h - 48;
         hudCtx.save();
         if (onScreen) {
-          const pulse = 26 + Math.sin(state.elapsed * 6) * 4;
-          hudCtx.strokeStyle = '#3ee8ff';
-          hudCtx.lineWidth = 2.2;
+          const charging = sn.charge > 0;
+          const boxHalf = charging ? (36 - sn.charge * 6) : 42;
+          const frameCol = charging ? '#39ff5a' : '#3ee8ff';
+
+          // Dashed virtual box (虛框)
+          hudCtx.strokeStyle = frameCol;
+          hudCtx.lineWidth = charging ? 2.4 : 1.9;
+          hudCtx.setLineDash([7, 5]);
+          hudCtx.strokeRect(proj.x - boxHalf, proj.y - boxHalf, boxHalf * 2, boxHalf * 2);
+          hudCtx.setLineDash([]);
+
+          // Subtle corner L-brackets for crisp FreeSpace lock feel
+          const cLen = 10;
+          hudCtx.lineWidth = 2.4;
+          const x0 = proj.x - boxHalf, y0 = proj.y - boxHalf;
+          const x1 = proj.x + boxHalf, y1 = proj.y + boxHalf;
           hudCtx.beginPath();
-          hudCtx.moveTo(proj.x, proj.y - pulse);
-          hudCtx.lineTo(proj.x + pulse, proj.y);
-          hudCtx.lineTo(proj.x, proj.y + pulse);
-          hudCtx.lineTo(proj.x - pulse, proj.y);
-          hudCtx.closePath();
+          hudCtx.moveTo(x0, y0 + cLen); hudCtx.lineTo(x0, y0); hudCtx.lineTo(x0 + cLen, y0);
+          hudCtx.moveTo(x1 - cLen, y0); hudCtx.lineTo(x1, y0); hudCtx.lineTo(x1, y0 + cLen);
+          hudCtx.moveTo(x0, y1 - cLen); hudCtx.lineTo(x0, y1); hudCtx.lineTo(x0 + cLen, y1);
+          hudCtx.moveTo(x1 - cLen, y1); hudCtx.lineTo(x1, y1); hudCtx.lineTo(x1, y1 - cLen);
           hudCtx.stroke();
-          hudCtx.fillStyle = '#3ee8ff';
+
+          // Top status text (no 1s countdown — starts loading cleanly once held > 1s)
           hudCtx.font = 'bold 11px Consolas, monospace';
           hudCtx.textAlign = 'center';
-          hudCtx.fillText('SUBSPACE NODE', proj.x, proj.y - pulse - 14);
-          hudCtx.fillStyle = '#dffbff';
-          hudCtx.fillText(snDist + 'm', proj.x, proj.y - pulse - 3);
+          hudCtx.fillStyle = frameCol;
+          if (charging) {
+            hudCtx.fillText(`SUBSPACE DRIVE ${Math.round(sn.charge * 100)}%`, proj.x, y0 - 10);
+          } else {
+            hudCtx.fillText('SUBSPACE JUMP VECTOR', proj.x, y0 - 10);
+          }
+
+          // Bottom progress bar (shown only once Subspace Drive loading begins)
+          if (charging) {
+            const barW = 110;
+            const barH = 6;
+            const bx = proj.x - barW / 2;
+            const by = y1 + 10;
+            hudCtx.fillStyle = 'rgba(0, 14, 18, 0.8)';
+            hudCtx.fillRect(bx, by, barW, barH);
+            hudCtx.strokeStyle = frameCol;
+            hudCtx.lineWidth = 1;
+            hudCtx.strokeRect(bx, by, barW, barH);
+            hudCtx.fillStyle = frameCol;
+            hudCtx.fillRect(bx + 1, by + 1, (barW - 2) * sn.charge, barH - 2);
+          }
         } else {
-          const loc = sn.pos.clone().sub(p.pos).applyQuaternion(invAimQ);
+          const loc = sn.dir.clone().applyQuaternion(invAimQ);
           const ang = Math.atan2(-loc.y, loc.x);
           const ringR = arcR + 34;
           const ax = cx + Math.cos(ang) * ringR;
@@ -9351,16 +10073,13 @@
         radarCtx.fill();
       }
 
-      // Subspace Extraction Node on radar (pulsing cyan diamond)
+      // Subspace Jump Vector on radar (pulsing cyan diamond on outer horizon)
       if (state.subspaceNode) {
-        const rel = state.subspaceNode.pos.clone().sub(state.player.pos).applyQuaternion(invQ);
-        const dist = rel.length();
+        const rel = state.subspaceNode.dir.clone().applyQuaternion(invQ);
         const inFront = rel.z <= 0;
-        const nx = rel.x / Math.max(1, dist);
-        const ny = -rel.y / Math.max(1, dist);
-        const radial = inFront
-          ? Math.min(0.68, (dist / radarRange) * 0.68)
-          : 0.72 + Math.min(0.24, (1 - Math.abs(rel.z) / Math.max(1, dist)) * 0.24);
+        const nx = rel.x;
+        const ny = -rel.y;
+        const radial = inFront ? 0.66 : 0.90;
         const bx = cx + nx * radial * R;
         const by = cy + ny * radial * R;
         radarCtx.fillStyle = '#3ee8ff';
@@ -9428,19 +10147,20 @@
       const pri2Line = document.getElementById('primary2-weapon-line');
       const pri2Stat = document.getElementById('primary2-status');
       if (priName) {
-        priName.textContent = '[L·HOLD] ' + getWeaponDef('p1', p.primaryWeapon || 'laser').name;
+        priName.textContent = '[L1] ' + getWeaponDef('p1', p.primaryWeapon || 'laser').name;
       }
       const pri2Name = document.getElementById('primary2-weapon-name');
       if (pri2Name) {
-        pri2Name.textContent = '[R·HOLD] ' + getWeaponDef('p2', p.primary2Weapon || 'prometheus').name;
+        pri2Name.textContent = p.hasP2 ? ('[R1] ' + getWeaponDef('p2', p.primary2Weapon || 'vulcan').name) : '[R1] N/A';
       }
+      if (pri2Line) pri2Line.classList.toggle('na', !p.hasP2);
       const mslName = document.getElementById('missile-weapon-name');
       if (mslName) {
-        mslName.textContent = '[L·TAP] ' + getWeaponDef('s1', p.missileWeapon || 'fury').name;
+        mslName.textContent = p.hasS1 ? ('[L2] ' + getWeaponDef('s1', p.missileWeapon || 'fury').name) : '[L2] N/A';
       }
       const bmbName = document.getElementById('bomb-weapon-name');
       if (bmbName) {
-        bmbName.textContent = '[R·TAP] ' + getWeaponDef('s2', p.bombWeapon || 'cyclops').name;
+        bmbName.textContent = p.hasS2 ? ('[R2] ' + getWeaponDef('s2', p.bombWeapon || 'cyclops').name) : '[R2] N/A';
       }
       if (p.weaponOverheated) {
         priLine.classList.remove('overdrive');
@@ -9472,15 +10192,18 @@
       }
 
       const misLine = document.getElementById('missile-weapon-line');
-      document.getElementById('missile-count').textContent = p.missiles;
-      misLine.classList.toggle('low', p.missiles <= 4);
+      document.getElementById('missile-count').textContent = p.hasS1 ? p.missiles : '—';
+      misLine.classList.toggle('na', !p.hasS1);
+      misLine.classList.toggle('low', p.hasS1 && p.missiles <= 4);
 
       const bombLine = document.getElementById('bomb-weapon-line');
       const bombCnt = document.getElementById('bomb-count');
       if (bombLine && bombCnt) {
-        bombCnt.textContent = p.bombs;
-        bombLine.classList.toggle('low', p.bombs <= 2);
+        bombCnt.textContent = p.hasS2 ? p.bombs : '—';
+        bombLine.classList.toggle('na', !p.hasS2);
+        bombLine.classList.toggle('low', p.hasS2 && p.bombs <= 2);
       }
+      if (pri2Stat && !p.hasP2) pri2Stat.textContent = '—';
 
       // Unified Shield Ring SVG
       const shdPct = Math.max(0, Math.min(100, Math.round((p.shield / p.maxShield) * 100)));
@@ -9513,23 +10236,25 @@
         el.classList.toggle('weapon', isWpn);
       }
 
-      // Detail callout box below the lit Power-Up slot
+      // Purple Detail Callout Box: ALWAYS visible during gameplay with full-word names & descriptions
       const detailBox = document.getElementById('gradius-detail');
-      if (detailBox) {
-        if (activeIdx >= 0 && p.gradiusSlots[activeIdx]) {
-          const curSlot = p.gradiusSlots[activeIdx];
-          const mult = 1 + p.gradiusLoopRank * 0.25;
-          const descText = typeof curSlot.perk.detail === 'function'
-            ? curSlot.perk.detail(mult, p.gradiusLoopRank, p)
-            : curSlot.perk.label;
-          document.getElementById('gd-title').textContent = curSlot.perk.label + (p.gradiusLoopRank > 0 ? ' ' + mkText : '');
-          document.getElementById('gd-desc').textContent = descText;
-          detailBox.classList.add('show');
-          detailBox.classList.toggle('weapon', !!curSlot.perk.isWeapon);
-        } else {
-          detailBox.classList.remove('show');
-          detailBox.classList.remove('weapon');
+      if (detailBox && p.gradiusSlots && p.gradiusSlots.length > 0) {
+        const isReady = activeIdx >= 0 && !!p.gradiusSlots[activeIdx];
+        const showSlot = isReady ? p.gradiusSlots[activeIdx] : p.gradiusSlots[0];
+        const mult = 1 + p.gradiusLoopRank * 0.25;
+        const fullName = (showSlot.perk.fullName || showSlot.perk.label) + (p.gradiusLoopRank > 0 ? ' ' + mkText : '');
+        const descText = typeof showSlot.perk.detail === 'function'
+          ? showSlot.perk.detail(mult, p.gradiusLoopRank, p)
+          : fullName;
+        const keyEl = document.getElementById('gd-key');
+        if (keyEl) {
+          keyEl.textContent = isReady ? 'SPACE' : ('NEXT · ' + p.scrap + '/' + gProg.slotCosts[0]);
         }
+        document.getElementById('gd-title').textContent = fullName;
+        document.getElementById('gd-desc').textContent = descText;
+        detailBox.classList.add('show');
+        detailBox.classList.toggle('pending', !isReady);
+        detailBox.classList.toggle('weapon', isReady && !!showSlot.perk.isWeapon);
       }
 
       // [SPACE] Power-Up slot UI
@@ -9569,7 +10294,16 @@
           document.getElementById('target-sub').textContent = tgt.sub;
         }
         document.getElementById('target-dist').textContent = Math.round(tgt.pos.distanceTo(p.pos)) + 'm';
-        document.getElementById('target-spd').textContent = Math.round(tgt.speed);
+        const liveSpd = Math.round(tgt.vel ? tgt.vel.length() : (tgt.curSpeed !== undefined ? tgt.curSpeed : tgt.speed));
+        const spdEl = document.getElementById('target-spd');
+        spdEl.textContent = String(liveSpd);
+        if (tgt.abBoosting && tgt.jumpTimer <= 0) {
+          spdEl.style.color = '#ffaa33';
+        } else if (tgt.isBraking && tgt.jumpTimer <= 0) {
+          spdEl.style.color = '#5ec8ff';
+        } else {
+          spdEl.style.color = '';
+        }
         const sPct = tgt.maxShield > 0 ? Math.max(0, Math.round((tgt.shield / tgt.maxShield) * 100)) : 0;
         const hPct = Math.max(0, Math.round((tgt.hull / tgt.maxHull) * 100));
         document.getElementById('target-shd-pct').textContent = tgt.maxShield > 0 ? (sPct + '%') : 'NONE';
@@ -9583,7 +10317,9 @@
         document.getElementById('target-name').textContent = 'NO TARGET';
         document.getElementById('target-sub').textContent = 'SCANNING SECTOR...';
         document.getElementById('target-dist').textContent = '---';
-        document.getElementById('target-spd').textContent = '---';
+        const spdElClear = document.getElementById('target-spd');
+        spdElClear.textContent = '---';
+        spdElClear.style.color = '';
         document.getElementById('target-shd-pct').textContent = '--%';
         document.getElementById('target-hull-pct').textContent = '--%';
         document.getElementById('target-shd-bar').style.width = '0%';
