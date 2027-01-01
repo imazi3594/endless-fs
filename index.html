@@ -1321,11 +1321,17 @@
     }
     .ship-stats { display: flex; flex-direction: column; gap: 3px; font-size: 9px; color: #8ad49c; }
     .ship-stat-row { display: flex; align-items: center; gap: 6px; }
-    .ship-stat-lbl { width: 42px; }
-    .ship-stat-bar { flex: 1; height: 5px; background: rgba(57,255,90,0.14); border-radius: 2px; overflow: hidden; }
-    .ship-stat-fill { height: 100%; background: #39ff5a; }
+    .ship-stat-lbl { width: 52px; font-size: 9px; flex-shrink: 0; }
+    .ship-stat-bar { position: relative; flex: 1; height: 5px; background: rgba(57,255,90,0.14); border-radius: 2px; overflow: hidden; display: flex; }
+    .ship-stat-bar::after { content: ''; position: absolute; left: 66.67%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.42); pointer-events: none; z-index: 2; }
+    .ship-stat-fill { height: 100%; background: #39ff5a; flex-shrink: 0; }
     .ship-stat-fill.cyan { background: #3ee8ff; }
     .ship-stat-fill.amber { background: #ffb833; }
+    .ship-stat-fill-bonus { height: 100%; background: #ffdf4d; flex-shrink: 0; }
+    .ship-stat-val { min-width: 112px; text-align: right; font-size: 9px; font-weight: 700; color: #9be8ad; white-space: nowrap; flex-shrink: 0; }
+    .ship-stat-val.high { color: #3ee8ff; }
+    .ship-stat-val.low { color: #ffb833; }
+    .ship-stat-bonus { color: #ffdf4d; font-weight: 800; margin-left: 2px; }
     .fs-insp-actions {
       display: flex;
       justify-content: space-between;
@@ -3425,63 +3431,87 @@
     }
 
     // ==================== SHIP CATALOG & MISSIONS ====================
-    // All 5 starfighters are balanced TACTICAL CLASSES (different hardpoints, regen & payload — NOT raw power creep; true power comes from in-game SCRAP!)
+    // GTF APOLLO = 100% Standard Reference Baseline; all other starfighters scale cleanly as percentages of APOLLO_BASE
+    const APOLLO_BASE = {
+      cruise: 62, boost: 94, maneuver: 1.00, strafe: 68,
+      hull: 100, hullRegen: 0.0, shield: 100,
+      wpnRegenMult: 1.00, abRegenMult: 1.00, shdRegenMult: 1.00,
+      missiles: 20, maxMissiles: 32, bombs: 6, maxBombs: 10,
+      dmgMult: 1.00, rofMult: 1.00, ordDmgMult: 1.00
+    };
+    function buildShipFromApollo(cfg) {
+      const m = cfg.mult;
+      const mn = m.maneuver || 1.00;
+      return {
+        id: cfg.id, name: cfg.name, role: cfg.role, price: cfg.price, desc: cfg.desc,
+        slots: cfg.slots,
+        cruise: Math.round(APOLLO_BASE.cruise * m.speed),
+        boost: Math.round(APOLLO_BASE.boost * m.speed),
+        maneuverMult: +(APOLLO_BASE.maneuver * mn).toFixed(2),
+        strafeSpeed: Math.round(APOLLO_BASE.strafe * mn),
+        hull: Math.round(APOLLO_BASE.hull * m.hull),
+        hullRegen: +(cfg.hullRegen || 0).toFixed(2),
+        shield: Math.round(APOLLO_BASE.shield * m.shield),
+        wpnRegenMult: +(APOLLO_BASE.wpnRegenMult * m.wpnRegen).toFixed(2),
+        abRegenMult: +(APOLLO_BASE.abRegenMult * m.abRegen).toFixed(2),
+        shdRegenMult: +(APOLLO_BASE.shdRegenMult * m.shdRegen).toFixed(2),
+        missiles: Math.round(APOLLO_BASE.missiles * m.missiles),
+        maxMissiles: Math.round(APOLLO_BASE.maxMissiles * m.missiles),
+        bombs: Math.round(APOLLO_BASE.bombs * m.bombs),
+        maxBombs: Math.round(APOLLO_BASE.maxBombs * m.bombs),
+        dmgMult: +(APOLLO_BASE.dmgMult * (m.dmg || 1.0)).toFixed(2),
+        rofMult: +(APOLLO_BASE.rofMult * (m.rof || 1.0)).toFixed(2),
+        ordDmgMult: +(APOLLO_BASE.ordDmgMult * (m.ordDmg || 1.0)).toFixed(2),
+        colors: cfg.colors,
+        scale: cfg.scale
+      };
+    }
     const SHIP_CATALOG = [
-      {
-        id: 'apollo', name: 'GTF APOLLO', role: '均衡多用途戰機', price: 0,
-        desc: '全能均衡標準機：完整支援 L1 能量＋R1 實彈＋L2 飛彈＋R2 炸彈四槽配置。',
+      buildShipFromApollo({
+        id: 'apollo', name: 'GTF APOLLO', role: '100% 均衡標準機', price: 0,
+        desc: '全參數 100% 基準標準機：完整支援 L1 / R1 / L2 / R2 四槽配置，轉向與側移均衡無短板。',
         slots: { p1: true, p2: true, s1: true, s2: true },
-        cruise: 62, boost: 94, hull: 100, shield: 100,
-        wpnRegenMult: 1.0, abRegenMult: 1.0, shdRegenMult: 1.0,
-        missiles: 20, maxMissiles: 32, bombs: 6, maxBombs: 10,
-        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
+        hullRegen: 0.0,
+        mult: { speed: 1.00, maneuver: 1.00, abRegen: 1.00, dmg: 1.00, wpnRegen: 1.00, shield: 1.00, shdRegen: 1.00, hull: 1.00, missiles: 1.00, bombs: 1.00 },
         colors: { light: 0xd4dae2, mid: 0x9aa5b4, dark: 0x2a313c, trim: 0x53708e, glow: 0x44d8ff },
         scale: [1.0, 1.0, 1.0]
-      },
-      {
-        id: 'valkyrie', name: 'GTF VALKYRIE', role: '攔截機 (無R2炸彈)', price: 500,
-        desc: '高速攔截機：武器回復 +40%、引擎 AB 回復 +45%、高速纏鬥，但無法裝載 R2 炸彈。',
+      }),
+      buildShipFromApollo({
+        id: 'valkyrie', name: 'GTF VALKYRIE', role: '極速攔截機 (無R2炸彈)', price: 500,
+        desc: '極速玻璃砲攔截機：速度 150%、機動 140%、引擎/武器回復 140%/135%、飛彈 130%；代價為裝甲 65% / 護盾 70% 及無 R2 炸彈。',
         slots: { p1: true, p2: true, s1: true, s2: false },
-        cruise: 74, boost: 114, hull: 80, shield: 85,
-        wpnRegenMult: 1.40, abRegenMult: 1.45, shdRegenMult: 1.10,
-        missiles: 24, maxMissiles: 36, bombs: 0, maxBombs: 0,
-        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
+        hullRegen: 0.0,
+        mult: { speed: 1.50, maneuver: 1.40, abRegen: 1.40, dmg: 1.05, wpnRegen: 1.35, shield: 0.70, shdRegen: 1.05, hull: 0.65, missiles: 1.30, bombs: 0.00 },
         colors: { light: 0xe6f2ff, mid: 0xa8c2d8, dark: 0x222c38, trim: 0x24b8d8, glow: 0x55f5ff },
         scale: [0.86, 0.92, 1.14]
-      },
-      {
-        id: 'ursa', name: 'GTB URSA', role: '重型轟炸機 (無R1實彈)', price: 500,
-        desc: '重載軍械轟炸機：超大容量飛彈 (36) 與炸彈 (18)、厚裝甲，出擊預設配 1 架僚機（上限 3 架），但沒有 R1 實彈砲槽。',
+      }),
+      buildShipFromApollo({
+        id: 'ursa', name: 'GTB URSA', role: '超重型轟炸機 (無R1實彈)', price: 500,
+        desc: '最厚甲最笨重轟炸機：裝甲 180% 兼自帶 1.0/s 回血、飛彈 180%、炸彈 300%、開局自帶 1 架 Option（上限 3）；代價為全機最笨重（機動 55%、側移極慢、速度 75%）及無 R1 實彈。',
         slots: { p1: true, p2: false, s1: true, s2: true },
-        cruise: 52, boost: 78, hull: 135, shield: 120,
-        wpnRegenMult: 0.90, abRegenMult: 0.85, shdRegenMult: 0.95,
-        missiles: 36, maxMissiles: 52, bombs: 18, maxBombs: 26,
-        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
+        hullRegen: 1.0,
+        mult: { speed: 0.75, maneuver: 0.55, abRegen: 0.80, dmg: 0.85, wpnRegen: 0.85, shield: 1.20, shdRegen: 0.85, hull: 1.80, missiles: 1.80, bombs: 3.00 },
         colors: { light: 0x7a838e, mid: 0x4c5460, dark: 0x1e2229, trim: 0xc83e3b, glow: 0xff5a44 },
         scale: [1.24, 1.18, 1.08]
-      },
-      {
-        id: 'hercules', name: 'GTF HERCULES', role: '重裝砲艇 (無L2飛彈)', price: 600,
-        desc: '前線砲戰突擊機：厚盾厚甲、武器散熱 +25%、保留 R2 炸彈，但不裝載 L2 追蹤飛彈。',
+      }),
+      buildShipFromApollo({
+        id: 'hercules', name: 'GTF HERCULES', role: '重裝砲艇 (有R2炸彈 · 無L2飛彈)', price: 600,
+        desc: '前線重裝砲艇：裝甲 140% 兼自帶 0.5/s 回血、護盾 130%、火力 125%、武器回復 130%、配備 R2 炸彈 10 發；代價為較重（機動 75%、速度 85%）及無 L2 飛彈。',
         slots: { p1: true, p2: true, s1: false, s2: true },
-        cruise: 55, boost: 82, hull: 140, shield: 125,
-        wpnRegenMult: 1.25, abRegenMult: 0.90, shdRegenMult: 1.0,
-        missiles: 0, maxMissiles: 0, bombs: 10, maxBombs: 16,
-        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
+        hullRegen: 0.5,
+        mult: { speed: 0.85, maneuver: 0.75, abRegen: 0.85, dmg: 1.25, wpnRegen: 1.30, shield: 1.30, shdRegen: 0.95, hull: 1.40, missiles: 0.00, bombs: 1.67 },
         colors: { light: 0x8e99a6, mid: 0x5e6977, dark: 0x232830, trim: 0xd99b26, glow: 0xffb833 },
         scale: [1.14, 1.12, 0.98]
-      },
-      {
-        id: 'perseus', name: 'GTF PERSEUS', role: '機動護盾機 (無R2炸彈)', price: 600,
-        desc: '高護盾奇襲型：護盾充能 +30%、武器/引擎回復 +20%、載彈 28 發飛彈，不支援 R2 炸彈。',
+      }),
+      buildShipFromApollo({
+        id: 'perseus', name: 'GTF PERSEUS', role: '高盾奇襲機 (無R2炸彈)', price: 600,
+        desc: '高盾機動奇襲機：護盾 135%、護盾回復 145%、機動 125%、速度 120%、飛彈 140%；代價為裝甲 75%、火力 95% 及無 R2 炸彈。',
         slots: { p1: true, p2: true, s1: true, s2: false },
-        cruise: 70, boost: 106, hull: 85, shield: 125,
-        wpnRegenMult: 1.20, abRegenMult: 1.25, shdRegenMult: 1.30,
-        missiles: 28, maxMissiles: 42, bombs: 0, maxBombs: 0,
-        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
+        hullRegen: 0.0,
+        mult: { speed: 1.20, maneuver: 1.25, abRegen: 1.25, dmg: 0.95, wpnRegen: 1.20, shield: 1.35, shdRegen: 1.45, hull: 0.75, missiles: 1.40, bombs: 0.00 },
         colors: { light: 0x3b4858, mid: 0x26313e, dark: 0x121820, trim: 0x2ee6a8, glow: 0x39ff99 },
         scale: [0.98, 0.94, 1.10]
-      }
+      })
     ];
 
     function getShipDef(id) {
@@ -4200,6 +4230,7 @@
         speed: 50,
         cruiseSpeed: 60,
         boostSpeed: 90,
+        maneuverMult: 1.0,
         boosting: false,
         wasBoosting: false,
         storedPowerup: null,
@@ -4925,7 +4956,7 @@
             detail: (mult, rank, p) => `Hull Auto-Repair +${(0.65 * mult).toFixed(2)} per second (Current ${p.hullRegenRate.toFixed(2)} per second)`,
             banner: (mk) => `HULL AUTO-REPAIR ${mk} — NANITE REPAIR ACTIVE!`,
             apply: (p, mult) => {
-              p.hullRegenRate = Math.min(2.6, +(p.hullRegenRate + 0.65 * mult).toFixed(2));
+              p.hullRegenRate = Math.min(3.2, +(p.hullRegenRate + 0.65 * mult).toFixed(2));
             }
           }
         ]
@@ -4985,7 +5016,7 @@
         if (idx === 3) {
           pool = pool.filter((item) => {
             if (item.id === 'hull_max' && state.player.maxHull >= 200) return false;
-            if (item.id === 'hull_regen' && state.player.hullRegenRate >= 2.6) return false;
+            if (item.id === 'hull_regen' && state.player.hullRegenRate >= 3.2) return false;
             return true;
           });
           if (pool.length === 0) pool = tier.pool.slice(0, 2);
@@ -5659,15 +5690,108 @@
         inspMeta.textContent = s.role;
         inspSvg.innerHTML = getShipSvg(s.id);
         inspDesc.textContent = s.desc;
-        const spdPct = Math.min(100, Math.round((s.boost / 118) * 100));
-        const armPct = Math.min(100, Math.round(((s.hull + s.shield) / 270) * 100));
-        const regPct = Math.min(100, Math.round((((s.wpnRegenMult || 1) + (s.abRegenMult || 1)) / 2.9) * 100));
-        const ordPct = Math.min(100, Math.round(((s.missiles + s.bombs * 2.5) / 82) * 100));
+        const rc = (equipped && profile.runCarry) ? profile.runCarry : null;
+
+        // 1. ENGINE: Max Speed / Engine Regen
+        const baseEngPct = Math.round(((s.boost / APOLLO_BASE.boost) + (s.abRegenMult || 1)) * 50);
+        const effCruise = rc ? Math.min(145, s.cruise + (rc.cruiseBonus || 0)) : s.cruise;
+        const effBoost = rc ? Math.round(effCruise * ((s.boost / Math.max(1, s.cruise)) + (rc.abMultBonus || 0))) : s.boost;
+        const effAbReg = rc ? (rc.abRefillMult || s.abRegenMult || 1) : (s.abRegenMult || 1);
+        const bDelta = Math.max(0, effBoost - s.boost);
+        const abDelta = Math.max(0, +(effAbReg - (s.abRegenMult || 1)).toFixed(2));
+        const effEngPct = Math.round(((effBoost / APOLLO_BASE.boost) + effAbReg) * 50);
+        const engBonusParts = [];
+        if (bDelta > 0) engBonusParts.push(`+${bDelta}`);
+        if (abDelta > 0.005) engBonusParts.push(`+${abDelta.toFixed(2)}x`);
+        const engBonusTxt = engBonusParts.length ? `(${engBonusParts.join('/')})` : '';
+
+        // 2. WEAPON: Weapon Power / Weapon Regen
+        const baseWpnPwr = (s.dmgMult || 1) * (s.rofMult || 1);
+        const baseWpnReg = s.wpnRegenMult || 1;
+        const baseWpnPct = Math.round((baseWpnPwr + baseWpnReg) * 50);
+        const effWpnPwr = rc ? (s.dmgMult * (rc.laserDmgBonus || 1)) * (s.rofMult * (rc.fireRateBonus || 1)) : baseWpnPwr;
+        const effWpnReg = rc ? baseWpnReg * (rc.coolRateMult || 1) : baseWpnReg;
+        const pwrDelta = Math.max(0, +(effWpnPwr - baseWpnPwr).toFixed(2));
+        const wRegDelta = Math.max(0, +(effWpnReg - baseWpnReg).toFixed(2));
+        const effWpnPct = Math.round((effWpnPwr + effWpnReg) * 50);
+        const wpnBonusParts = [];
+        if (pwrDelta > 0.005) wpnBonusParts.push(`+${pwrDelta.toFixed(2)}x`);
+        if (wRegDelta > 0.005) wpnBonusParts.push(`+${wRegDelta.toFixed(2)}x`);
+        const wpnBonusTxt = wpnBonusParts.length ? `(${wpnBonusParts.join('/')})` : '';
+
+        // 3. SHIELD: Shield Max / Shield Regen
+        const baseShdReg = s.shdRegenMult || 1;
+        const baseShdPct = Math.round(((s.shield / APOLLO_BASE.shield) + baseShdReg) * 50);
+        const effShd = rc ? Math.min(240, s.shield + (rc.shieldBonus || 0)) : s.shield;
+        const effShdReg = rc ? (rc.shieldRegenMult || baseShdReg) : baseShdReg;
+        const sDelta = Math.max(0, effShd - s.shield);
+        const sRegDelta = Math.max(0, +(effShdReg - baseShdReg).toFixed(2));
+        const effShdPct = Math.round(((effShd / APOLLO_BASE.shield) + effShdReg) * 50);
+        const shdBonusParts = [];
+        if (sDelta > 0) shdBonusParts.push(`+${sDelta}`);
+        if (sRegDelta > 0.005) shdBonusParts.push(`+${sRegDelta.toFixed(2)}x`);
+        const shdBonusTxt = shdBonusParts.length ? `(${shdBonusParts.join('/')})` : '';
+
+        // 1b. MANEUVER: Turn Rate / Strafe Speed
+        const baseMn = s.maneuverMult || 1.0;
+        const baseMnPct = Math.round((baseMn / APOLLO_BASE.maneuver) * 100);
+        const baseStrafe = s.strafeSpeed || Math.round(APOLLO_BASE.strafe * baseMn);
+
+        // 4. HULL: Hull Max / Hull Regen
+        const baseHReg = s.hullRegen || 0;
+        const baseHullPct = Math.round((s.hull / APOLLO_BASE.hull) * 100);
+        const effHull = rc ? Math.min(240, s.hull + (rc.hullBonus || 0)) : s.hull;
+        const hDelta = Math.max(0, effHull - s.hull);
+        const hRegBonus = rc ? (rc.hullRegenBonus || 0) : 0;
+        const effHullPct = Math.round((effHull / APOLLO_BASE.hull) * 100 + hRegBonus * 12);
+        const hullBonusParts = [];
+        if (hDelta > 0) hullBonusParts.push(`+${hDelta}`);
+        if (hRegBonus > 0.01) hullBonusParts.push(`+${hRegBonus.toFixed(1)}/s`);
+        const hullBonusTxt = hullBonusParts.length ? `(${hullBonusParts.join('/')})` : '';
+
+        // 5. CAPACITY: L1 / R1 / L2 / R2
+        const slDef = s.slots || { p1: true, p2: true, s1: true, s2: true };
+        const capText = `${slDef.p1 ? 'L1' : '—'}·${slDef.p2 ? 'R1' : '—'}·${slDef.s1 ? (s.missiles + 'M') : '—'}·${slDef.s2 ? (s.bombs + 'B') : '—'}`;
+        const baseOrd = APOLLO_BASE.missiles + APOLLO_BASE.bombs * 2.5;
+        const baseCapPct = Math.round(((s.missiles + s.bombs * 2.5) / baseOrd) * 100);
+        const mslDmgPct = rc ? Math.round(((rc.missileDmgBonus || 1) - 1) * 100) : 0;
+        const effCapPct = Math.round(baseCapPct * (rc ? (rc.missileDmgBonus || 1) : 1));
+        const capBonusParts = [];
+        if (mslDmgPct > 0) capBonusParts.push(`+${mslDmgPct}%`);
+        if (rc && (rc.missileSalvo || 1) > 1) capBonusParts.push(`x${rc.missileSalvo}`);
+        const capBonusTxt = capBonusParts.length ? `(${capBonusParts.join(' ')})` : '';
+
+        // 6. OPTION: Default / Max Option Drones (+ in-run count & L1 Sync %)
+        const maxD = s.id === 'ursa' ? 3 : 2;
+        const defD = s.id === 'ursa' ? 1 : 0;
+        const curOpt = rc ? Math.min(maxD, Math.max(defD, rc.optionCount || 0)) : defD;
+        const optDelta = Math.max(0, curOpt - defD);
+        const curPerf = rc ? Math.round(rc.dronePerf || 50) : 50;
+        const perfDelta = Math.max(0, curPerf - 50);
+        const baseOptPct = Math.round((defD / 2) * 100);
+        const effOptPct = Math.round((curOpt / 2) * 100);
+        const optBonusParts = [];
+        if (optDelta > 0) optBonusParts.push(`+${optDelta}`);
+        if (perfDelta > 0) optBonusParts.push(`+${perfDelta}%`);
+        const optBonusTxt = optBonusParts.length ? `(${optBonusParts.join(' ')})` : '';
+
+        const mkStatRow = (lbl, basePct, effPct, realVal, bonusTxt) => {
+          const baseW = Math.min(100, Math.round((basePct / 150) * 100));
+          const totalW = Math.min(100, Math.round((effPct / 150) * 100));
+          const bonusW = Math.max(0, totalW - baseW);
+          const cls = basePct > 100 ? 'cyan' : (basePct < 100 ? 'amber' : '');
+          const vCls = basePct > 100 ? 'high' : (basePct < 100 ? 'low' : '');
+          const bonusHtml = bonusTxt ? `<span class="ship-stat-bonus">${bonusTxt}</span>` : '';
+          return `<div class="ship-stat-row"><span class="ship-stat-lbl">${lbl}</span><div class="ship-stat-bar"><div class="ship-stat-fill ${cls}" style="width:${baseW}%"></div>${bonusW > 0 ? `<div class="ship-stat-fill-bonus" style="width:${bonusW}%"></div>` : ''}</div><span class="ship-stat-val ${vCls}">${realVal}${bonusHtml}</span></div>`;
+        };
         inspStats.innerHTML =
-          `<div class="ship-stat-row"><span class="ship-stat-lbl">SPEED</span><div class="ship-stat-bar"><div class="ship-stat-fill cyan" style="width:${spdPct}%"></div></div></div>` +
-          `<div class="ship-stat-row"><span class="ship-stat-lbl">ARMOR</span><div class="ship-stat-bar"><div class="ship-stat-fill" style="width:${armPct}%"></div></div></div>` +
-          `<div class="ship-stat-row"><span class="ship-stat-lbl">REGEN</span><div class="ship-stat-bar"><div class="ship-stat-fill cyan" style="width:${regPct}%"></div></div></div>` +
-          `<div class="ship-stat-row"><span class="ship-stat-lbl">ORDN</span><div class="ship-stat-bar"><div class="ship-stat-fill amber" style="width:${ordPct}%"></div></div></div>`;
+          mkStatRow('ENGINE', baseEngPct, effEngPct, `${s.boost}/${(s.abRegenMult || 1).toFixed(2)}x`, engBonusTxt) +
+          mkStatRow('MANEUVER', baseMnPct, baseMnPct, `${baseMn.toFixed(2)}x/${baseStrafe}`, '') +
+          mkStatRow('WEAPON', baseWpnPct, effWpnPct, `${baseWpnPwr.toFixed(2)}x/${baseWpnReg.toFixed(2)}x`, wpnBonusTxt) +
+          mkStatRow('SHIELD', baseShdPct, effShdPct, `${s.shield}/${baseShdReg.toFixed(2)}x`, shdBonusTxt) +
+          mkStatRow('HULL', baseHullPct, effHullPct, `${s.hull}/${baseHReg.toFixed(1)}`, hullBonusTxt) +
+          mkStatRow('CAPACITY', baseCapPct, effCapPct, capText, capBonusTxt) +
+          mkStatRow('OPTION', baseOptPct, effOptPct, `${defD}/${maxD}`, optBonusTxt);
         inspPrice.textContent = owned
           ? (shipLockedMidRun && !equipped ? 'LOCKED UNTIL GAME OVER' : 'PERMANENT UNLOCK')
           : (s.price.toLocaleString() + ' CR');
@@ -5889,7 +6013,7 @@
           shieldDelay: pl.shieldDelay || 1.6,
           hullBonus: Math.max(0, pl.maxHull - prevShip.hull),
           shieldBonus: Math.max(0, pl.maxShield - prevShip.shield),
-          hullRegenRate: pl.hullRegenRate || 0,
+          hullRegenBonus: Math.max(0, +((pl.hullRegenRate || 0) - (prevShip.hullRegen || 0)).toFixed(2)),
           optionCount: state.optionDrones.length,
           dronePerf: pl.dronePerf || 50,
           cruiseBonus: Math.max(0, pl.cruiseSpeed - prevShip.cruise),
@@ -6213,6 +6337,7 @@
       p.vel.set(0, 0, -50);
       p.cruiseSpeed = shipDef.cruise;
       p.boostSpeed = shipDef.boost;
+      p.maneuverMult = shipDef.maneuverMult || 1.0;
       p.speed = p.cruiseSpeed;
       p.boosting = false;
       p.wasBoosting = false;
@@ -6270,9 +6395,9 @@
         p.shieldDelay = rc.shieldDelay || 1.6;
         p.maxHull = Math.min(240, shipDef.hull + (rc.hullBonus || 0));
         p.maxShield = Math.min(240, shipDef.shield + (rc.shieldBonus || 0));
-        p.hullRegenRate = rc.hullRegenRate || 0;
+        p.hullRegenRate = +((shipDef.hullRegen || 0) + (rc.hullRegenBonus || 0)).toFixed(2);
         p.dronePerf = rc.dronePerf || 50;
-        p.cruiseSpeed = Math.min(105, shipDef.cruise + (rc.cruiseBonus || 0));
+        p.cruiseSpeed = Math.min(145, shipDef.cruise + (rc.cruiseBonus || 0));
         p.abRefillMult = rc.abRefillMult || 1.0;
         p.abMult = (shipDef.boost / Math.max(1, shipDef.cruise)) + (rc.abMultBonus || 0);
         p.boostSpeed = Math.round(p.cruiseSpeed * p.abMult);
@@ -6291,7 +6416,7 @@
       p.shieldHitCooldown = 0;
       p.shieldBroken = false;
       p.shieldBreakFlash = 0;
-      p.hullRegenRate = 0;
+      p.hullRegenRate = +((shipDef.hullRegen || 0) + (rc ? (rc.hullRegenBonus || 0) : 0)).toFixed(2);
       p.hullHitCooldown = 0;
       p.weaponEnergy = 100;
       p.weaponOverheated = false;
@@ -7843,7 +7968,8 @@
 
       // Silky-smooth FPS Mouse-Look: lower base sensitivity + micro-smoothing eliminates polling jitter ("chok")
       const zoomSensMult = pointer.zoomActive ? 0.42 : 1.0;
-      const mouseSens = 0.00115 * pointer.sensScale * zoomSensMult;
+      const mnMult = p.maneuverMult || 1.0;
+      const mouseSens = 0.00115 * pointer.sensScale * zoomSensMult * (0.72 + 0.28 * mnMult);
       let yawStep = 0;
       let pitchStep = 0;
       if (pointer.touchActive) {
@@ -7879,7 +8005,7 @@
       let rollInput = 0;
       if (keys['KeyQ']) rollInput += 1;
       if (keys['KeyE']) rollInput -= 1;
-      const targetRollVel = rollInput * 2.25;
+      const targetRollVel = rollInput * 2.25 * mnMult;
       p.rollVel += (targetRollVel - p.rollVel) * Math.min(1, dt * 11.0);
       if (Math.abs(p.rollVel) < 0.005) p.rollVel = 0;
       const rollStep = p.rollVel * dt;
@@ -7930,8 +8056,8 @@
         }
       }
 
-      // Ship body (p.quat) slowly turns to catch up and face the FPS crosshair's direction!
-      const shipTurnCatchup = 1 - Math.exp(-(2.6 + p.gse.e * 0.15) * dt);
+      // Ship body (p.quat) turns to catch up with the FPS crosshair, scaled by ship Maneuverability!
+      const shipTurnCatchup = 1 - Math.exp(-(2.6 + p.gse.e * 0.15) * mnMult * dt);
       p.quat.slerp(p.aimQuat, shipTurnCatchup).normalize();
 
       // Ship local axes (actual fuselage direction) & Aim axes (crosshair/camera direction)
@@ -7950,8 +8076,8 @@
       if (keys['KeyA'] || keys['ArrowLeft']) strafeInput -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) strafeInput += 1;
 
-      const targetStrafeVel = strafeInput * 68 * engineMult;
-      p.strafeVel += (targetStrafeVel - p.strafeVel) * (1 - Math.exp(-8.0 * dt));
+      const targetStrafeVel = strafeInput * 68 * engineMult * mnMult;
+      p.strafeVel += (targetStrafeVel - p.strafeVel) * (1 - Math.exp(-8.0 * mnMult * dt));
 
       p.vel.copy(forward).multiplyScalar(p.speed).addScaledVector(right, p.strafeVel);
       p.pos.addScaledVector(p.vel, dt);
