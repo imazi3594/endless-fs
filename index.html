@@ -1603,6 +1603,7 @@
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
           <button id="btn-launch" class="primary-cta">ENTER HANGAR // 機庫整裝出擊</button>
           <button id="btn-quick-launch" class="hud-btn" style="padding:12px 18px;font-size:12px;border-color:#3ee8ff;color:#3ee8ff;">QUICK LAUNCH // 直接出擊</button>
+          <button id="btn-new-run" class="hud-btn" style="padding:12px 18px;font-size:12px;border-color:#ffb833;color:#ffb833;">NEW RUN // 重新出發</button>
         </div>
         <div style="margin-top:12px;font-size:10px;color:#78c78a;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
           <span>SHIP: <strong id="start-ship-name" style="color:#3ee8ff;">GTF APOLLO</strong></span>
@@ -5511,6 +5512,14 @@
     document.getElementById('btn-quick-launch').addEventListener('click', () => {
       if (!checkStartAudioGuard(document.getElementById('btn-quick-launch'), 'QUICK LAUNCH // 直接出擊')) return;
       startNewGame(profile.selectedMission);
+    });
+    document.getElementById('btn-new-run').addEventListener('click', () => {
+      if (!checkStartAudioGuard()) return;
+      profile.runCarry = null;
+      profile.selectedMission = 1;
+      saveProfile();
+      syncStartModalStats();
+      openBaseHangar(null);
     });
     document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
     document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.init(); startNewGame(state.missionNum, true); });
