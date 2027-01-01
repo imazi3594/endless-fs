@@ -973,6 +973,377 @@
       .controls-grid { grid-template-columns: 1fr; }
       .modal-title { font-size: 20px; }
     }
+
+    /* Base Hangar & Mission Debrief Modal (FreeSpace-Inspired Loadout Bay) */
+    .hangar-card {
+      max-width: 1020px;
+      width: min(96vw, 1020px);
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: left;
+      padding: 16px 20px;
+      background:
+        radial-gradient(circle at 30% 45%, rgba(16, 48, 34, 0.38), rgba(3, 8, 6, 0.96) 70%),
+        repeating-linear-gradient(0deg, rgba(57,255,90,0.03) 0px, rgba(57,255,90,0.03) 1px, transparent 1px, transparent 4px);
+      border: 1px solid rgba(57,255,90,0.45);
+      box-shadow: 0 0 36px rgba(0,0,0,0.85), inset 0 0 24px rgba(18,52,32,0.35);
+    }
+    .hangar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid rgba(57,255,90,0.3);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .hangar-credits {
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffdf4d;
+      background: rgba(255,223,77,0.12);
+      border: 1px solid rgba(255,223,77,0.45);
+      padding: 5px 12px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+    }
+    .debrief-strip {
+      display: none;
+      background: rgba(62,232,255,0.10);
+      border: 1px solid rgba(62,232,255,0.45);
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #bdf5ff;
+      line-height: 1.45;
+    }
+    .debrief-strip.show { display: block; }
+    .mission-selector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(57,255,90,0.06);
+      border: 1px solid rgba(57,255,90,0.28);
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .mission-info { flex: 1; }
+    .mission-name { font-size: 13px; font-weight: bold; color: #39ff5a; letter-spacing: 1px; }
+    .mission-meta { font-size: 10px; color: #9be8ad; margin-top: 2px; }
+
+    /* FreeSpace Main 2-Column Workspace: Left Loadout Bay (LMB | SHIP | RMB) + Right Wireframe Inspector */
+    .fs-hangar-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.95fr);
+      gap: 14px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .fs-hangar-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Left: Ship in Center, LMB weapons on Left, RMB weapons on Right */
+    .fs-bay {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 12px;
+      background: rgba(3, 10, 7, 0.86);
+      border: 1px solid rgba(57,255,90,0.28);
+      min-height: 365px;
+    }
+    .fs-bay-tag {
+      position: absolute;
+      top: 7px;
+      left: 10px;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: #6ab57d;
+    }
+    .fs-wing-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 2;
+    }
+    .fs-wing-hdr {
+      font-size: 9px;
+      letter-spacing: 1.2px;
+      color: #ffdf4d;
+      text-align: center;
+      border-bottom: 1px dashed rgba(255,223,77,0.3);
+      padding-bottom: 4px;
+    }
+    .fs-slot-btn {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      background: rgba(7, 20, 15, 0.92);
+      border: 1px solid rgba(62,232,255,0.32);
+      padding: 8px 9px;
+      color: #d9ffea;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .fs-slot-btn:hover {
+      border-color: #3ee8ff;
+      background: rgba(14, 38, 32, 0.95);
+      box-shadow: 0 0 12px rgba(62,232,255,0.2);
+    }
+    .fs-slot-btn.active {
+      border-color: #39ff5a;
+      background: rgba(18, 48, 30, 0.95);
+      box-shadow: 0 0 16px rgba(57,255,90,0.32), inset 0 0 10px rgba(57,255,90,0.14);
+    }
+    .fs-slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: #78c78a;
+      letter-spacing: 0.6px;
+    }
+    .fs-slot-ammo {
+      color: #ffdf4d;
+      font-weight: bold;
+    }
+    .fs-slot-svg {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 8, 6, 0.85);
+      border: 1px solid rgba(62,232,255,0.16);
+      padding: 3px 6px;
+    }
+    .fs-slot-svg svg { width: 100%; height: 100%; max-width: 112px; }
+    .fs-slot-name {
+      font-size: 10px;
+      font-weight: bold;
+      color: #3ee8ff;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Center Clickable Starfighter Pedestal */
+    .fs-ship-center {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 8px;
+      background: radial-gradient(ellipse at center, rgba(62,232,255,0.10) 0%, rgba(4,12,9,0.2) 68%, transparent 100%);
+      border: 1px dashed rgba(62,232,255,0.32);
+      cursor: pointer;
+      transition: all 0.18s;
+      min-height: 295px;
+      font-family: inherit;
+      color: inherit;
+    }
+    .fs-ship-center:hover {
+      border-color: #3ee8ff;
+      background: radial-gradient(ellipse at center, rgba(62,232,255,0.18) 0%, rgba(4,16,12,0.4) 72%, transparent 100%);
+    }
+    .fs-ship-center.active {
+      border: 1px solid #39ff5a;
+      box-shadow: 0 0 20px rgba(57,255,90,0.24), inset 0 0 18px rgba(57,255,90,0.12);
+    }
+    .fs-ship-svg-wrap {
+      width: 100%;
+      max-width: 175px;
+      height: 215px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 14px rgba(62,232,255,0.25));
+    }
+    .fs-ship-svg-wrap svg { width: 100%; height: 100%; }
+    .fs-ship-label {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #e8fff0;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+    .fs-ship-sub {
+      font-size: 9px;
+      color: #3ee8ff;
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+    }
+
+    /* Right: FreeSpace Green Perspective Wireframe Inspector + Item List */
+    .fs-inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(3, 10, 7, 0.9);
+      border: 1px solid rgba(57,255,90,0.34);
+      padding: 11px 12px;
+    }
+    .fs-insp-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #9be8ad;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid rgba(57,255,90,0.25);
+      padding-bottom: 5px;
+    }
+    .fs-insp-stage {
+      position: relative;
+      height: 132px;
+      background: #020805;
+      border: 1px solid rgba(57,255,90,0.32);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fs-insp-grid-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .fs-insp-svg {
+      position: relative;
+      z-index: 2;
+      width: 82%;
+      height: 82%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.9));
+    }
+    .fs-insp-svg svg { width: 100%; height: 100%; max-height: 108px; }
+    .fs-insp-desc {
+      font-size: 10px;
+      color: #b4e6c2;
+      line-height: 1.4;
+      min-height: 28px;
+    }
+    .ship-stats { display: flex; flex-direction: column; gap: 3px; font-size: 9px; color: #8ad49c; }
+    .ship-stat-row { display: flex; align-items: center; gap: 6px; }
+    .ship-stat-lbl { width: 42px; }
+    .ship-stat-bar { flex: 1; height: 5px; background: rgba(57,255,90,0.14); border-radius: 2px; overflow: hidden; }
+    .ship-stat-fill { height: 100%; background: #39ff5a; }
+    .ship-stat-fill.cyan { background: #3ee8ff; }
+    .ship-stat-fill.amber { background: #ffb833; }
+    .fs-insp-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(57,255,90,0.2);
+    }
+    .ship-price { font-size: 11px; font-weight: bold; color: #ffdf4d; }
+    .ship-btn {
+      padding: 6px 12px;
+      font-size: 10px;
+      font-family: inherit;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      border: 1px solid #39ff5a;
+      background: rgba(57,255,90,0.15);
+      color: #39ff5a;
+      cursor: pointer;
+    }
+    .ship-btn:hover:not(:disabled) { background: rgba(57,255,90,0.3); }
+    .ship-btn.equipped { border-color: #3ee8ff; color: #3ee8ff; background: rgba(62,232,255,0.18); cursor: default; }
+    .ship-btn.buy { border-color: #ffdf4d; color: #ffdf4d; background: rgba(255,223,77,0.15); }
+    .ship-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    /* Selector List under Inspector */
+    .fs-list-hdr {
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #78c78a;
+      text-transform: uppercase;
+    }
+    .fs-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 158px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .fs-item-row {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      background: rgba(7, 18, 13, 0.9);
+      border: 1px solid rgba(57,255,90,0.22);
+      cursor: pointer;
+      transition: all 0.12s;
+      font-family: inherit;
+      color: #d8ffe4;
+      text-align: left;
+    }
+    .fs-item-row:hover { border-color: #3ee8ff; background: rgba(12, 30, 24, 0.95); }
+    .fs-item-row.selected { border-color: #ffdf4d; background: rgba(34, 32, 12, 0.65); }
+    .fs-item-row.equipped { border-color: #3ee8ff; box-shadow: inset 3px 0 0 #3ee8ff; }
+    .fs-item-thumb {
+      width: 50px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 8, 6, 0.85);
+      border: 1px solid rgba(62,232,255,0.16);
+      padding: 2px;
+    }
+    .fs-item-thumb svg { width: 100%; height: 100%; }
+    .fs-item-name { font-size: 10px; font-weight: bold; color: #e8fff0; }
+    .fs-item-sub { font-size: 9px; color: #78c78a; }
+    .fs-item-tag { font-size: 9px; font-weight: bold; letter-spacing: 0.5px; }
+    .fs-item-tag.eq { color: #3ee8ff; }
+    .fs-item-tag.own { color: #39ff5a; }
+    .fs-item-tag.cr { color: #ffdf4d; }
+
+    .go-cr-strip {
+      margin: 0 auto 14px;
+      padding: 8px 12px;
+      background: rgba(255,223,77,0.10);
+      border: 1px solid rgba(255,223,77,0.42);
+      color: #ffdf4d;
+      font-size: 11px;
+      line-height: 1.45;
+      max-width: 420px;
+    }
+    .hangar-note { font-size: 10px; color: #78c78a; margin-bottom: 10px; opacity: 0.92; line-height: 1.4; }
+    .directive-row.node { color: #3ee8ff; font-weight: bold; text-shadow: 0 0 8px rgba(62,232,255,0.55); }
+    #jump-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #ffffff 0%, #55eeff 45%, #0c2b55 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 0.12s linear;
+    }
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -1014,15 +1385,15 @@
               <span id="primary-status">100%</span>
             </div>
             <div class="weapon-line" id="primary2-weapon-line">
-              <span>[R·HOLD] PROMETHEUS HVY</span>
+              <span id="primary2-weapon-name">[R·HOLD] PROMETHEUS HVY</span>
               <span id="primary2-status">RDY</span>
             </div>
             <div class="weapon-line" id="missile-weapon-line">
-              <span>[L·TAP] FURY HOMING</span>
+              <span id="missile-weapon-name">[L·TAP] FURY HOMING</span>
               <span id="missile-count">24</span>
             </div>
             <div class="weapon-line" id="bomb-weapon-line">
-              <span>[R·TAP] CYCLOPS BOMB</span>
+              <span id="bomb-weapon-name">[R·TAP] CYCLOPS BOMB</span>
               <span id="bomb-count">8</span>
             </div>
             <div class="stats-strip">
@@ -1145,10 +1516,16 @@
           <input id="sens-slider-start" type="range" min="0.2" max="2.0" step="0.1" value="0.5" />
           <span id="sens-val-start" style="min-width:36px;text-align:right;color:var(--warn);">0.5x</span>
         </div>
-        <button id="btn-launch" class="primary-cta">LAUNCH SORTIE // 出擊</button>
-        <div style="margin-top:12px;font-size:10px;color:#78c78a;">
-          HIGH SCORE: <span id="start-highscore">0</span>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+          <button id="btn-launch" class="primary-cta">ENTER HANGAR // 機庫整裝出擊</button>
+          <button id="btn-quick-launch" class="hud-btn" style="padding:12px 18px;font-size:12px;border-color:#3ee8ff;color:#3ee8ff;">QUICK LAUNCH // 直接出擊</button>
         </div>
+        <div style="margin-top:12px;font-size:10px;color:#78c78a;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+          <span>SHIP: <strong id="start-ship-name" style="color:#3ee8ff;">GTF APOLLO</strong></span>
+          <span>CREDITS: <strong id="start-credits" style="color:#ffdf4d;">0 CR</strong></span>
+          <span>HIGH SCORE: <strong id="start-highscore">0</strong></span>
+        </div>
+        <div id="audio-unlock-hint" style="display:none !important;"></div>
       </div>
     </div>
 
@@ -1163,12 +1540,124 @@
           <input id="sens-slider-pause" type="range" min="0.2" max="2.0" step="0.1" value="0.5" />
           <span id="sens-val-pause" style="min-width:36px;text-align:right;color:var(--warn);">0.5x</span>
         </div>
-        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <button id="btn-resume" class="primary-cta">RESUME</button>
-          <button id="btn-restart-pause" class="hud-btn" style="padding:12px 18px;font-size:12px;">RESTART</button>
+          <button id="btn-restart-pause" class="hud-btn" style="padding:12px 16px;font-size:12px;">RESTART</button>
+          <button id="btn-menu-pause" class="hud-btn" style="padding:12px 16px;font-size:12px;">MAIN MENU</button>
         </div>
       </div>
     </div>
+
+
+    <!-- Base Hangar & Mission Debrief Modal (FreeSpace Style) -->
+    <div id="hangar-modal" class="modal-backdrop hidden">
+      <div class="modal-card hangar-card">
+        <div class="hangar-top">
+          <div>
+            <div class="modal-tag" style="margin-bottom:2px;color:#3ee8ff;">ALLIED CARRIER // WEAPON & SHIP LOADOUT</div>
+            <div class="modal-title" style="font-size:19px;margin:0;">機庫整裝與任務簡報</div>
+          </div>
+          <div class="hangar-credits">CREDITS: <span id="hangar-cr-val">0</span> CR</div>
+        </div>
+
+        <div id="debrief-strip" class="debrief-strip"></div>
+
+        <div class="mission-selector">
+          <button id="btn-mission-prev" class="hud-btn" style="padding:7px 11px;">◀ PREV</button>
+          <div class="mission-info">
+            <div class="mission-name" id="hangar-mission-title">MISSION 01 — BORDER PATROL</div>
+            <div class="mission-meta" id="hangar-mission-meta">2 WAVES · REWARD: 350 CR</div>
+          </div>
+          <button id="btn-mission-next" class="hud-btn" style="padding:7px 11px;">NEXT ▶</button>
+        </div>
+
+        <div class="fs-hangar-layout">
+          <!-- Left: FreeSpace Bay (LMB Weapons | Center Clickable Ship | RMB Weapons) -->
+          <div class="fs-bay">
+            <div class="fs-bay-tag">ALPHA 1 // CLICK SHIP OR HARDPOINTS</div>
+
+            <!-- Left Column: LMB Weapons -->
+            <div class="fs-wing-col">
+              <div class="fs-wing-hdr">LMB // 左鍵武器</div>
+              <button id="fs-slot-p1" class="fs-slot-btn" data-slot="p1">
+                <div class="fs-slot-top"><span>[L·HOLD] PRIMARY 1</span><span class="fs-slot-ammo">INF</span></div>
+                <div class="fs-slot-svg" id="fs-svg-p1"></div>
+                <div class="fs-slot-name" id="fs-name-p1">AVENGER TWIN</div>
+              </button>
+              <button id="fs-slot-s1" class="fs-slot-btn" data-slot="s1">
+                <div class="fs-slot-top"><span>[L·TAP] MISSILE</span><span class="fs-slot-ammo" id="fs-ammo-s1">24</span></div>
+                <div class="fs-slot-svg" id="fs-svg-s1"></div>
+                <div class="fs-slot-name" id="fs-name-s1">FURY HOMING</div>
+              </button>
+            </div>
+
+            <!-- Center: Clickable Starfighter Top-Down SVG -->
+            <button id="fs-slot-ship" class="fs-ship-center active" data-slot="ship">
+              <div class="fs-ship-svg-wrap" id="fs-svg-ship"></div>
+              <div class="fs-ship-label" id="fs-name-ship">GTF APOLLO</div>
+              <div class="fs-ship-sub">▼ 點擊戰機切換機體</div>
+            </button>
+
+            <!-- Right Column: RMB Weapons -->
+            <div class="fs-wing-col">
+              <div class="fs-wing-hdr">RMB // 右鍵武器</div>
+              <button id="fs-slot-p2" class="fs-slot-btn" data-slot="p2">
+                <div class="fs-slot-top"><span>[R·HOLD] PRIMARY 2</span><span class="fs-slot-ammo">INF</span></div>
+                <div class="fs-slot-svg" id="fs-svg-p2"></div>
+                <div class="fs-slot-name" id="fs-name-p2">PROMETHEUS HVY</div>
+              </button>
+              <button id="fs-slot-s2" class="fs-slot-btn" data-slot="s2">
+                <div class="fs-slot-top"><span>[R·TAP] BOMB/TORP</span><span class="fs-slot-ammo" id="fs-ammo-s2">8</span></div>
+                <div class="fs-slot-svg" id="fs-svg-s2"></div>
+                <div class="fs-slot-name" id="fs-name-s2">CYCLOPS BOMB</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: FreeSpace Green Perspective Wireframe Inspector + Slot Selector List -->
+          <div class="fs-inspector">
+            <div class="fs-insp-title">
+              <span id="fs-insp-name">GTF APOLLO</span>
+              <span id="fs-insp-meta" style="font-size:9px;color:#3ee8ff;">均衡多用途戰機</span>
+            </div>
+            <div class="fs-insp-stage">
+              <svg class="fs-insp-grid-bg" viewBox="0 0 320 140" preserveAspectRatio="none">
+                <g stroke="#1ed94a" stroke-width="1" opacity="0.55" fill="none">
+                  <polygon points="48,48 272,48 308,126 12,126" stroke-width="1.3"/>
+                  <line x1="85" y1="48" x2="62" y2="126"/>
+                  <line x1="122" y1="48" x2="111" y2="126"/>
+                  <line x1="160" y1="48" x2="160" y2="126"/>
+                  <line x1="198" y1="48" x2="209" y2="126"/>
+                  <line x1="235" y1="48" x2="258" y2="126"/>
+                  <line x1="39" y1="67" x2="281" y2="67"/>
+                  <line x1="30" y1="86" x2="290" y2="86"/>
+                  <line x1="21" y1="106" x2="299" y2="106"/>
+                </g>
+              </svg>
+              <div class="fs-insp-svg" id="fs-insp-svg"></div>
+            </div>
+            <div class="fs-insp-desc" id="fs-insp-desc"></div>
+            <div class="ship-stats" id="fs-insp-stats"></div>
+            <div class="fs-insp-actions">
+              <span class="ship-price" id="fs-insp-price">PERMANENT</span>
+              <button id="fs-insp-action-btn" class="ship-btn equipped" disabled>EQUIPPED</button>
+            </div>
+            <div class="fs-list-hdr" id="fs-list-hdr">SELECT STARFIGHTER // 選擇戰機</div>
+            <div class="fs-item-list" id="fs-item-list"></div>
+          </div>
+        </div>
+
+        <div class="hangar-note">
+          💡 點擊中間戰機切換機體、點擊兩旁武器槽配置左／右鍵武器。任務表現獲得嘅 <strong>CR</strong> 永久解鎖機體與武器；單場性能強化須進場收集 <strong>SCRAP</strong> 按 SPACE 啟動。
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <button id="btn-hangar-menu" class="hud-btn" style="padding:11px 18px;font-size:12px;">MAIN MENU // 返回首頁</button>
+          <button id="btn-hangar-launch" class="primary-cta">COMMIT MISSION 01 // 出擊</button>
+        </div>
+      </div>
+    </div>
+    <div id="jump-flash"></div>
 
     <!-- Game Over Modal -->
     <div id="gameover-modal" class="modal-backdrop hidden">
@@ -1189,10 +1678,15 @@
             <div class="stat-lbl">WAVE</div>
           </div>
         </div>
-        <div style="margin-bottom:18px;font-size:11px;color:#9be8ad;">
+        <div id="go-cr-strip" class="go-cr-strip"></div>
+        <div style="margin-bottom:16px;font-size:11px;color:#9be8ad;">
           BEST SCORE: <strong id="go-best" style="color:var(--warn);">0</strong> &nbsp;|&nbsp; ACCURACY: <strong id="go-acc">0%</strong>
         </div>
-        <button id="btn-relaunch" class="primary-cta">RELAUNCH // 再次出擊</button>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button id="btn-hangar-gameover" class="primary-cta">BASE HANGAR // 機庫整裝</button>
+          <button id="btn-relaunch" class="hud-btn" style="padding:12px 16px;font-size:12px;border-color:#39ff5a;color:#39ff5a;">QUICK RETRY // 重試</button>
+          <button id="btn-menu-gameover" class="hud-btn" style="padding:12px 16px;font-size:12px;">MAIN MENU</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1296,7 +1790,19 @@
             titleBgm.loop = true;
             titleBgm.volume = 0.30;
             titleBgm.preload = 'auto';
-            titleBgm.addEventListener('canplay', () => { this.titleBgmReady = true; this.titleBgmFailed = false; });
+            titleBgm.addEventListener('canplay', () => {
+              this.titleBgmReady = true;
+              this.titleBgmFailed = false;
+              if (this._desiredBgmMode === 'menu' && !this.musicMuted && titleBgm.paused && !this._bgmPendingGesture) {
+                titleBgm.play().then(() => {
+                  markMenuAudioUnlocked();
+                }).catch(() => {
+                  this._bgmPendingGesture = true;
+                  const hint = document.getElementById('audio-unlock-hint');
+                  if (hint) hint.style.display = 'inline-block';
+                });
+              }
+            });
             titleBgm.addEventListener('error', () => { this.titleBgmFailed = true; });
             this.titleBgmEl = titleBgm;
           } catch (e) { this.titleBgmFailed = true; }
@@ -1727,16 +2233,24 @@
           }
           const useExternalOpening = this.titleBgmEl && !this.titleBgmFailed;
           if (useExternalOpening) {
-            this.titleBgmEl.volume += (0.42 - this.titleBgmEl.volume) * 0.12;
+            this.titleBgmEl.volume += (0.30 - this.titleBgmEl.volume) * 0.12;
             if (this.titleBgmEl.paused && !this._bgmPendingGesture) {
               const p = this.titleBgmEl.play();
               if (p && p.then) {
                 p.then(() => {
+                  markMenuAudioUnlocked();
                   if (this._desiredBgmMode !== 'menu' && this.titleBgmEl) {
                     try { this.titleBgmEl.pause(); this.titleBgmEl.currentTime = 0; } catch (e) {}
                   }
-                }).catch(() => { this._bgmPendingGesture = true; });
+                }).catch(() => {
+                  this._bgmPendingGesture = true;
+                  const hint = document.getElementById('audio-unlock-hint');
+                  if (hint && state.mode === 'menu') hint.style.display = 'inline-block';
+                });
               }
+            } else if (!this.titleBgmEl.paused) {
+              const hint = document.getElementById('audio-unlock-hint');
+              if (hint) hint.style.display = 'none';
             }
             this._tickSynthBgm('menu', !this.titleBgmReady, 0.32);
           } else {
@@ -2713,17 +3227,218 @@
       }
     }
 
+    // ==================== SHIP CATALOG & MISSIONS ====================
+    const SHIP_CATALOG = [
+      {
+        id: 'apollo', name: 'GTF APOLLO', role: '均衡多用途戰機', price: 0,
+        desc: '經典均衡型太空優勢戰機，速度、火力與裝甲全面平均。',
+        cruise: 60, boost: 90, hull: 100, shield: 100,
+        missiles: 24, maxMissiles: 36, bombs: 8, maxBombs: 12,
+        dmgMult: 1.0, rofMult: 1.0, ordDmgMult: 1.0,
+        colors: { light: 0xd4dae2, mid: 0x9aa5b4, dark: 0x2a313c, trim: 0x53708e, glow: 0x44d8ff },
+        scale: [1.0, 1.0, 1.0]
+      },
+      {
+        id: 'valkyrie', name: 'GTF VALKYRIE', role: '高速攔截機', price: 500,
+        desc: '極速纏鬥專家！巡航與 AB 速度大幅領先，主砲射速 +22%。',
+        cruise: 76, boost: 118, hull: 85, shield: 85,
+        missiles: 28, maxMissiles: 40, bombs: 4, maxBombs: 8,
+        dmgMult: 0.96, rofMult: 1.22, ordDmgMult: 1.0,
+        colors: { light: 0xe6f2ff, mid: 0xa8c2d8, dark: 0x222c38, trim: 0x24b8d8, glow: 0x55f5ff },
+        scale: [0.86, 0.92, 1.14]
+      },
+      {
+        id: 'hercules', name: 'GTF HERCULES', role: '重裝突擊戰機', price: 1100,
+        desc: '厚甲重火力前線突擊機！主砲威力 +24%，護盾與船體大幅強化。',
+        cruise: 54, boost: 82, hull: 145, shield: 135,
+        missiles: 24, maxMissiles: 38, bombs: 12, maxBombs: 16,
+        dmgMult: 1.24, rofMult: 0.95, ordDmgMult: 1.12,
+        colors: { light: 0x8e99a6, mid: 0x5e6977, dark: 0x232830, trim: 0xd99b26, glow: 0xffb833 },
+        scale: [1.14, 1.12, 0.98]
+      },
+      {
+        id: 'ursa', name: 'GTB URSA', role: '重型反艦轟炸機', price: 1800,
+        desc: '專打戰艦與子系統！導彈／重彈威力 +35%，載彈量高達 34+18 發。',
+        cruise: 50, boost: 76, hull: 180, shield: 150,
+        missiles: 34, maxMissiles: 48, bombs: 18, maxBombs: 24,
+        dmgMult: 1.05, rofMult: 0.90, ordDmgMult: 1.35,
+        colors: { light: 0x7a838e, mid: 0x4c5460, dark: 0x1e2229, trim: 0xc83e3b, glow: 0xff5a44 },
+        scale: [1.24, 1.18, 1.08]
+      },
+      {
+        id: 'perseus', name: 'GTF PERSEUS MK-X', role: '王牌實驗機', price: 2800,
+        desc: '頂級匿蹤實驗原型機，高速、厚盾、高射速與重火力兼備。',
+        cruise: 72, boost: 112, hull: 130, shield: 140,
+        missiles: 32, maxMissiles: 46, bombs: 14, maxBombs: 20,
+        dmgMult: 1.22, rofMult: 1.16, ordDmgMult: 1.20,
+        colors: { light: 0x3b4858, mid: 0x26313e, dark: 0x121820, trim: 0x2ee6a8, glow: 0x39ff99 },
+        scale: [0.98, 0.94, 1.10]
+      }
+    ];
+
+    function getShipDef(id) {
+      return SHIP_CATALOG.find((s) => s.id === id) || SHIP_CATALOG[0];
+    }
+
+    const WEAPON_CATALOG = {
+      p1: [
+        { id: 'laser',   name: 'AVENGER TWIN',   price: 0,    meta: 'RANGE 420m · BALANCED',     desc: '標準雙聯脈衝雷射，射速、散熱與命中率均衡可靠。' },
+        { id: 'gatling', name: 'VULCAN GATLING', price: 450,  meta: 'RANGE 280m · ULTRA ROF',    desc: '極高速旋轉機砲，近距彈幕極密、散熱迅速。' },
+        { id: 'scatter', name: 'PULSE SCATTER',  price: 700,  meta: 'RANGE 260m · 3-BOLT FAN',   desc: '三聯扇形脈衝散射砲，中近距橫掃高速攔截機群。' },
+        { id: 'plasma',  name: 'SUBACH PLASMA',  price: 1050, meta: 'RANGE 480m · +32% DMG',     desc: '高能電漿連射砲，單發傷害大幅提升、彈速更快。' },
+        { id: 'railgun', name: 'NOVA RAIL LANCE',price: 1600, meta: 'RANGE 680m · 2.05x SNIPER', desc: '超高速磁軌穿甲砲，遠距精準狙擊與子系統破甲首選。' }
+      ],
+      p2: [
+        { id: 'prometheus', name: 'PROMETHEUS HVY',   price: 0,    meta: 'RANGE 540m · 34 DMG',  desc: '雙聯重型琥珀電漿砲，兼具壓制力與對艦輸出。', dmg: 34, odDmg: 38, interval: 0.31, odInterval: 0.20, speed: 680, range: 540, spread: 0.018, color: 0xff8c2b, odColor: 0xffe04a, heatDiv: 8.5 },
+        { id: 'maxim',      name: 'MAXIM AUTOCANNON', price: 650,  meta: 'RANGE 720m · 960 SPD', desc: '超長距高速實彈重機砲，射速快、彈道平直，專拆戰艦砲塔。', dmg: 25, odDmg: 29, interval: 0.20, odInterval: 0.14, speed: 960, range: 720, spread: 0.010, color: 0xffe488, odColor: 0xffffff, heatDiv: 10.5 },
+        { id: 'kayser',     name: 'KAYSER LANCE',     price: 1350, meta: 'RANGE 580m · 54 DMG',  desc: '過載重型雙聯光束砲，單發破壞力驚人，瞬破重盾與艦體。', dmg: 54, odDmg: 62, interval: 0.44, odInterval: 0.30, speed: 740, range: 580, spread: 0.013, color: 0xff4466, odColor: 0xffbb55, heatDiv: 7.4 }
+      ],
+      s1: [
+        { id: 'fury',    name: 'FURY HOMING',    price: 0,    meta: '95 DMG · 1x SALVO',    desc: '標準敏捷追蹤導彈，鎖定快速、載彈量充裕。', dmg: 95, speed: 180, turnRate: 7.2, range: 650, salvoBonus: 0, cooldown: 0.55, trailColor: 0xffaa44 },
+        { id: 'tempest', name: 'TEMPEST SWARM',  price: 600,  meta: '64x2 DMG · TWIN SALVO',desc: '每次單擊發射雙發微型追蹤彈，瞬間壓制敵方戰機編隊。', dmg: 64, speed: 205, turnRate: 8.2, range: 620, salvoBonus: 1, cooldown: 0.62, trailColor: 0x55ff88 },
+        { id: 'hornet',  name: 'HORNET SEEKER',  price: 1200, meta: '145 DMG · 760m LOCK',  desc: '高速穿甲精密導彈，超高轉向追尾性能，單發重創轟炸機。', dmg: 145, speed: 235, turnRate: 9.8, range: 760, salvoBonus: 0, cooldown: 0.68, trailColor: 0x66e8ff }
+      ],
+      s2: [
+        { id: 'cyclops', name: 'CYCLOPS BOMB',    price: 0,    meta: '260 DMG · 75m AoE',  desc: '經典重型反艦電漿魚雷，對輕巡艦與密集敵群具強大殺傷。', dmg: 260, speed: 115, maxSpeed: 165, turnRate: 3.2, splash: 75, range: 820, cooldown: 1.05, trailColor: 0x55f0ff },
+        { id: 'infyrno', name: 'INFYRNO CLUSTER', price: 850,  meta: '210 DMG · 115m AoE', desc: '超廣域 115m 電漿集束震盪彈，大範圍清場兼破盾。', dmg: 210, speed: 138, maxSpeed: 195, turnRate: 4.2, splash: 115, range: 860, cooldown: 0.95, trailColor: 0xff7733 },
+        { id: 'helios',  name: 'HELIOS TORPEDO',  price: 1700, meta: '440 DMG · 95m NUKE', desc: '毀滅級超重反艦魚雷，440 爆炸傷害直轟主力戰艦核心！', dmg: 440, speed: 98, maxSpeed: 145, turnRate: 2.6, splash: 95, range: 900, cooldown: 1.35, trailColor: 0xff44ee }
+      ]
+    };
+
+    const WEAPON_SLOT_LABELS = [
+      { key: 'p1', title: '[L·HOLD] PRIMARY 1 // 左鍵長按主砲', sub: '高頻主戰雷射／機砲' },
+      { key: 'p2', title: '[R·HOLD] PRIMARY 2 // 右鍵長按副主砲', sub: '重型對艦／遠程重砲' },
+      { key: 's1', title: '[L·TAP] SECONDARY 1 // 左鍵單擊導彈', sub: '高速追蹤飛彈' },
+      { key: 's2', title: '[R·TAP] SECONDARY 2 // 右鍵單擊重彈', sub: '反艦魚雷與範圍炸彈' }
+    ];
+
+    function getWeaponDef(slot, id) {
+      const list = WEAPON_CATALOG[slot] || [];
+      return list.find((w) => w.id === id) || list[0];
+    }
+
+    const MISSION_DEFS = [
+      {
+        num: 1, title: 'BORDER PATROL', brief: '掃蕩邊境空域敵方偵察分隊並安全折躍返航。', reward: 350,
+        waves: [
+          { interceptors: 4, bombers: 0, corvettes: 0 },
+          { interceptors: 5, bombers: 1, corvettes: 0 }
+        ]
+      },
+      {
+        num: 2, title: 'CONVOY INTERCEPT', brief: '攔截敵方轟炸機編隊，保護航道安全。', reward: 550,
+        waves: [
+          { interceptors: 4, bombers: 1, corvettes: 0 },
+          { interceptors: 5, bombers: 2, corvettes: 0 },
+          { interceptors: 5, bombers: 2, corvettes: 0 }
+        ]
+      },
+      {
+        num: 3, title: 'TARANIS VANGUARD', brief: '敵方輕巡艦 SCV TARANIS 突入空域，擊沉旗艦後經 Subspace Node 撤離。', reward: 850,
+        waves: [
+          { interceptors: 5, bombers: 1, corvettes: 0 },
+          { interceptors: 6, bombers: 2, corvettes: 0 },
+          { interceptors: 4, bombers: 1, corvettes: 1 }
+        ]
+      },
+      {
+        num: 4, title: 'SHIVAN OFFENSIVE', brief: '高強度多波次艦隊攻勢，準備應對戰艦與重型轟炸機混合編隊。', reward: 1200,
+        waves: [
+          { interceptors: 6, bombers: 2, corvettes: 0 },
+          { interceptors: 7, bombers: 2, corvettes: 0 },
+          { interceptors: 5, bombers: 1, corvettes: 1 },
+          { interceptors: 6, bombers: 3, corvettes: 1 }
+        ]
+      },
+      {
+        num: 5, title: 'DEEP SPACE SIEGE', brief: '深入敵境雙旗艦圍殲戰，摧毀兩艘輕巡艦後啟動亞空間節點歸航！', reward: 1650,
+        waves: [
+          { interceptors: 7, bombers: 2, corvettes: 0 },
+          { interceptors: 6, bombers: 2, corvettes: 1 },
+          { interceptors: 8, bombers: 3, corvettes: 0 },
+          { interceptors: 6, bombers: 2, corvettes: 2 }
+        ]
+      }
+    ];
+
+    function getMissionDef(num) {
+      const mNum = Math.max(1, Math.floor(num || 1));
+      if (mNum <= MISSION_DEFS.length) return MISSION_DEFS[mNum - 1];
+      const extra = mNum - MISSION_DEFS.length;
+      return {
+        num: mNum,
+        title: `SECTOR ASSAULT ${String(mNum).padStart(2, '0')}`,
+        brief: `深空無盡戰區第 ${mNum} 號任務：高密度敵方主力編隊與多重戰艦威脅。`,
+        reward: 1650 + extra * 400,
+        waves: [
+          { interceptors: Math.min(10, 6 + extra), bombers: Math.min(4, 2 + Math.floor(extra / 2)), corvettes: 0 },
+          { interceptors: Math.min(10, 7 + extra), bombers: Math.min(5, 2 + Math.floor(extra / 2)), corvettes: 1 },
+          { interceptors: Math.min(11, 8 + extra), bombers: Math.min(5, 3 + Math.floor(extra / 2)), corvettes: 1 },
+          { interceptors: Math.min(11, 7 + extra), bombers: Math.min(5, 3 + Math.floor(extra / 2)), corvettes: Math.min(3, 1 + Math.ceil(extra / 2)) }
+        ]
+      };
+    }
+
+    function loadProfile() {
+      const defaultOwnedWpns = { p1: ['laser'], p2: ['prometheus'], s1: ['fury'], s2: ['cyclops'] };
+      const defaultEquipWpns = { p1: 'laser', p2: 'prometheus', s1: 'fury', s2: 'cyclops' };
+      try {
+        const raw = localStorage.getItem('endless_fs_profile_v1');
+        if (raw) {
+          const d = JSON.parse(raw);
+          const ow = d.ownedWeapons || {};
+          const eq = d.equippedWeapons || {};
+          const ownedWeapons = {
+            p1: Array.from(new Set(['laser', ...(Array.isArray(ow.p1) ? ow.p1 : [])])),
+            p2: Array.from(new Set(['prometheus', ...(Array.isArray(ow.p2) ? ow.p2 : [])])),
+            s1: Array.from(new Set(['fury', ...(Array.isArray(ow.s1) ? ow.s1 : [])])),
+            s2: Array.from(new Set(['cyclops', ...(Array.isArray(ow.s2) ? ow.s2 : [])]))
+          };
+          const equippedWeapons = {
+            p1: ownedWeapons.p1.includes(eq.p1) ? eq.p1 : 'laser',
+            p2: ownedWeapons.p2.includes(eq.p2) ? eq.p2 : 'prometheus',
+            s1: ownedWeapons.s1.includes(eq.s1) ? eq.s1 : 'fury',
+            s2: ownedWeapons.s2.includes(eq.s2) ? eq.s2 : 'cyclops'
+          };
+          return {
+            credits: Math.max(0, Number(d.credits) || 0),
+            ownedShips: Array.isArray(d.ownedShips) && d.ownedShips.length ? Array.from(new Set(['apollo', ...d.ownedShips])) : ['apollo'],
+            equippedShip: d.equippedShip && getShipDef(d.equippedShip) ? d.equippedShip : 'apollo',
+            ownedWeapons,
+            equippedWeapons,
+            highestMission: Math.max(1, Number(d.highestMission) || 1),
+            selectedMission: Math.max(1, Number(d.selectedMission) || 1)
+          };
+        }
+      } catch (e) {}
+      return {
+        credits: 0,
+        ownedShips: ['apollo'],
+        equippedShip: 'apollo',
+        ownedWeapons: defaultOwnedWpns,
+        equippedWeapons: defaultEquipWpns,
+        highestMission: 1,
+        selectedMission: 1
+      };
+    }
+    const profile = loadProfile();
+    function saveProfile() {
+      try { localStorage.setItem('endless_fs_profile_v1', JSON.stringify(profile)); } catch (e) {}
+    }
+
     // ==================== SHIP MESH BUILDERS ====================
-    function buildPlayerFighter() {
+    function buildPlayerFighter(shipId) {
+      const shipDef = getShipDef(shipId || profile.equippedShip);
+      const pal = shipDef.colors;
       const root = new THREE.Group();
 
-      // Pure flat-shaded polygon materials (crisp titanium grey, slate panels, dark vents, smoked glass, steel-blue trim)
-      const hullLight = new THREE.MeshStandardMaterial({ color: 0xd4dae2, roughness: 0.42, metalness: 0.30, flatShading: true });
-      const hullMid   = new THREE.MeshStandardMaterial({ color: 0x9aa5b4, roughness: 0.48, metalness: 0.38, flatShading: true });
-      const hullDark  = new THREE.MeshStandardMaterial({ color: 0x2a313c, roughness: 0.56, metalness: 0.52, flatShading: true });
-      const trimBlue  = new THREE.MeshStandardMaterial({ color: 0x53708e, roughness: 0.38, metalness: 0.46, flatShading: true });
+      // Pure flat-shaded polygon materials customized per starfighter hull
+      const hullLight = new THREE.MeshStandardMaterial({ color: pal.light, roughness: 0.42, metalness: 0.30, flatShading: true });
+      const hullMid   = new THREE.MeshStandardMaterial({ color: pal.mid, roughness: 0.48, metalness: 0.38, flatShading: true });
+      const hullDark  = new THREE.MeshStandardMaterial({ color: pal.dark, roughness: 0.56, metalness: 0.52, flatShading: true });
+      const trimBlue  = new THREE.MeshStandardMaterial({ color: pal.trim, roughness: 0.38, metalness: 0.46, flatShading: true });
       const canopyMat = new THREE.MeshStandardMaterial({ color: 0x161c24, roughness: 0.14, metalness: 0.88, emissive: 0x09131d, flatShading: true });
-      const glowCyan  = new THREE.MeshBasicMaterial({ color: 0x44d8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending });
+      const glowCyan  = new THREE.MeshBasicMaterial({ color: pal.glow, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending });
 
       // Helper for beveled horizontal polygon plates (drawn in XZ plane: x = right, y = z aft)
       function makePlate(pts, depth, bevel, mat, yPos) {
@@ -2980,6 +3695,46 @@
       shieldBubble.scale.set(1.0, 0.55, 0.95);
       root.add(shieldBubble);
 
+      // Variant silhouette extras so each purchased starfighter looks visibly distinct in 3rd person
+      if (shipDef.id === 'valkyrie') {
+        [-1, 1].forEach((s) => {
+          const canard = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.85), trimBlue);
+          canard.position.set(s * 1.45, 0.02, -3.35);
+          canard.rotation.y = s * -0.42;
+          root.add(canard);
+        });
+      } else if (shipDef.id === 'hercules') {
+        [-1, 1].forEach((s) => {
+          const armorPod = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 3.8), hullMid);
+          armorPod.position.set(s * 2.25, 0.12, -0.4);
+          root.add(armorPod);
+          const goldStripe = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.14, 3.2), trimBlue);
+          goldStripe.position.set(s * 2.25, 0.45, -0.4);
+          root.add(goldStripe);
+        });
+      } else if (shipDef.id === 'ursa') {
+        [-1, 1].forEach((s) => {
+          const bombBay = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 4.4, 6), hullDark);
+          bombBay.rotation.x = Math.PI / 2;
+          bombBay.position.set(s * 2.35, -0.55, -0.1);
+          root.add(bombBay);
+          const bayStripe = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 3.4), trimBlue);
+          bayStripe.position.set(s * 2.35, -0.05, -0.1);
+          root.add(bayStripe);
+        });
+      } else if (shipDef.id === 'perseus') {
+        [-1, 1].forEach((s) => {
+          const vTail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.85, 2.2), trimBlue);
+          vTail.position.set(s * 1.55, 1.05, 1.9);
+          vTail.rotation.z = s * -0.45;
+          root.add(vTail);
+        });
+      }
+
+      if (shipDef.scale) {
+        root.scale.set(shipDef.scale[0], shipDef.scale[1], shipDef.scale[2]);
+      }
+
       const muzzleLight = new THREE.PointLight(0x55ff77, 0, 28, 1.5);
       muzzleLight.position.set(0, 0.5, -3.2);
       root.add(muzzleLight);
@@ -3144,13 +3899,25 @@
     }
 
     // ==================== GAME STATE ====================
-    const playerModel = buildPlayerFighter();
+    let playerModel = buildPlayerFighter(profile.equippedShip);
     scene.add(playerModel.root);
 
+    function rebuildPlayerModel(shipId) {
+      if (playerModel && playerModel.root) {
+        scene.remove(playerModel.root);
+      }
+      playerModel = buildPlayerFighter(shipId || profile.equippedShip);
+      scene.add(playerModel.root);
+    }
+
     const state = {
-      mode: 'menu', // 'menu' | 'playing' | 'paused' | 'gameover'
+      mode: 'menu', // 'menu' | 'playing' | 'paused' | 'gameover' | 'hangar' | 'jumping'
       camMode: '3rd', // '3rd' | '1st'
       elapsed: 0,
+      missionNum: profile.selectedMission || 1,
+      missionTotalWaves: 2,
+      subspaceNode: null,
+      jumpTimer: 0,
       wave: 1,
       waveClearTimer: 0,
       score: 0,
@@ -3864,14 +4631,7 @@
     function rollGradiusSlots(loopRank) {
       const rank = loopRank || 0;
       state.player.gradiusSlots = GRADIUS_TIERS.map((tier, idx) => {
-        // Slot 2 (Primary Weapon) has a growing chance per MK loop to roll a NEW WEAPON!
-        if (idx === 1) {
-          const wpnChance = Math.min(0.58, 0.20 + rank * 0.14);
-          if (Math.random() < wpnChance) {
-            const wPick = NEW_WEAPON_POOL[Math.floor(Math.random() * NEW_WEAPON_POOL.length)];
-            return { perk: wPick, rank };
-          }
-        }
+        // Slot 2 (Primary Weapon) strictly boosts in-mission performance (damage, fire rate, barrels, cooling) without overwriting Hangar-equipped weapons
         let pool = tier.pool;
         // Slot 3 (Missile): hide MSL REFILL when already full; boost its chance when low on missiles!
         if (idx === 2) {
@@ -4147,10 +4907,570 @@
     });
     document.getElementById('btn-mute').addEventListener('click', toggleMute);
     document.getElementById('btn-pause').addEventListener('click', () => setPaused(state.mode === 'playing'));
-    document.getElementById('btn-launch').addEventListener('click', () => { sfx.init(); startNewGame(); });
+    let menuAudioUnlockedAt = 0;
+    function markMenuAudioUnlocked() {
+      if (!menuAudioUnlockedAt) menuAudioUnlockedAt = performance.now();
+      const hint = document.getElementById('audio-unlock-hint');
+      if (hint) hint.style.display = 'none';
+    }
+    function returnToMainMenu() {
+      state.mode = 'menu';
+      pointer.firing = false;
+      pointer.firing2 = false;
+      pointer.lmbDown = false;
+      pointer.rmbDown = false;
+      pointer.zoomActive = false;
+      releaseFpsLock();
+      clearDynamicObjects();
+      if (hudUiEl) {
+        hudUiEl.style.transform = '';
+        hudUiEl.classList.remove('hud-critical', 'hud-glitch-burst', 'hud-glitch-burst-alt');
+      }
+      document.body.classList.remove('playing');
+      document.getElementById('pause-modal').classList.add('hidden');
+      document.getElementById('gameover-modal').classList.add('hidden');
+      document.getElementById('hangar-modal').classList.add('hidden');
+      document.getElementById('missile-alert').classList.remove('show');
+      document.getElementById('banner-msg').classList.remove('show');
+      document.getElementById('start-highscore').textContent = state.bestScore.toLocaleString();
+      const launchBtn = document.getElementById('btn-launch');
+      if (launchBtn) launchBtn.textContent = 'LAUNCH SORTIE // 出擊';
+      syncStartModalStats();
+      document.getElementById('start-modal').classList.remove('hidden');
+      updateLockPrompt();
+      sfx._bgmPendingGesture = false;
+      sfx.init();
+      sfx.updateBgm('menu');
+      menuAudioUnlockedAt = performance.now() - 1000;
+      const hint = document.getElementById('audio-unlock-hint');
+      if (hint) hint.style.display = 'none';
+    }
+
+    // ==================== FREESPACE SVG ICON GENERATORS ====================
+    function getShipSvg(shipId) {
+      const svgs = {
+        apollo: `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="apH" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b97a6"/><stop offset="50%" stop-color="#dde5ee"/><stop offset="100%" stop-color="#7c8898"/></linearGradient></defs>
+          <polygon points="80,10 92,48 96,154 80,174 64,154 68,48" fill="url(#apH)" stroke="#232b36" stroke-width="2"/>
+          <polygon points="68,68 16,136 22,152 66,138" fill="#9aa7b8" stroke="#232b36" stroke-width="2"/>
+          <polygon points="92,68 144,136 138,152 94,138" fill="#9aa7b8" stroke="#232b36" stroke-width="2"/>
+          <polygon points="65,94 34,138 42,144 66,124" fill="#4f6d8c"/>
+          <polygon points="95,94 126,138 118,144 94,124" fill="#4f6d8c"/>
+          <polygon points="80,36 87,64 80,82 73,64" fill="#131c26" stroke="#44d8ff" stroke-width="1.4"/>
+          <rect x="65" y="158" width="10" height="14" rx="2" fill="#2a333f" stroke="#44d8ff" stroke-width="1"/>
+          <rect x="85" y="158" width="10" height="14" rx="2" fill="#2a333f" stroke="#44d8ff" stroke-width="1"/>
+          <polygon points="66,172 74,172 70,192" fill="#44d8ff" opacity="0.9"/>
+          <polygon points="86,172 94,172 90,192" fill="#44d8ff" opacity="0.9"/>
+          <rect x="26" y="114" width="4" height="18" fill="#3ee8ff"/>
+          <rect x="130" y="114" width="4" height="18" fill="#3ee8ff"/>
+        </svg>`,
+        valkyrie: `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="80,6 90,54 94,162 80,178 66,162 70,54" fill="#e6f2ff" stroke="#1e2a36" stroke-width="2"/>
+          <polygon points="71,44 36,64 40,74 70,64" fill="#24b8d8" stroke="#1e2a36" stroke-width="1.5"/>
+          <polygon points="89,44 124,64 120,74 90,64" fill="#24b8d8" stroke="#1e2a36" stroke-width="1.5"/>
+          <polygon points="68,84 18,154 28,164 67,144" fill="#a8c2d8" stroke="#1e2a36" stroke-width="2"/>
+          <polygon points="92,84 142,154 132,164 93,144" fill="#a8c2d8" stroke="#1e2a36" stroke-width="2"/>
+          <polygon points="80,28 86,62 80,82 74,62" fill="#0d1824" stroke="#55f5ff" stroke-width="1.5"/>
+          <polygon points="68,166 75,166 71.5,194" fill="#55f5ff"/>
+          <polygon points="85,166 92,166 88.5,194" fill="#55f5ff"/>
+        </svg>`,
+        hercules: `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="80,16 98,50 104,154 80,172 56,154 62,50" fill="#8e99a6" stroke="#1d2229" stroke-width="2.2"/>
+          <polygon points="56,64 18,92 14,148 34,158 58,142" fill="#5e6977" stroke="#1d2229" stroke-width="2"/>
+          <polygon points="104,64 142,92 146,148 126,158 102,142" fill="#5e6977" stroke="#1d2229" stroke-width="2"/>
+          <rect x="26" y="88" width="16" height="54" rx="2" fill="#d99b26" stroke="#1d2229" stroke-width="1.5"/>
+          <rect x="118" y="88" width="16" height="54" rx="2" fill="#d99b26" stroke="#1d2229" stroke-width="1.5"/>
+          <polygon points="80,40 90,68 80,86 70,68" fill="#181c22" stroke="#ffb833" stroke-width="1.6"/>
+          <polygon points="62,162 74,162 68,190" fill="#ffb833"/>
+          <polygon points="86,162 98,162 92,190" fill="#ffb833"/>
+        </svg>`,
+        ursa: `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="80,22 108,52 114,152 80,170 46,152 52,52" fill="#6f7884" stroke="#1a1e24" stroke-width="2.2"/>
+          <polygon points="48,68 10,104 12,154 46,150" fill="#4c5460" stroke="#1a1e24" stroke-width="2"/>
+          <polygon points="112,68 150,104 148,154 114,150" fill="#4c5460" stroke="#1a1e24" stroke-width="2"/>
+          <rect x="44" y="76" width="18" height="68" rx="3" fill="#c83e3b" stroke="#1a1e24" stroke-width="1.6"/>
+          <rect x="98" y="76" width="18" height="68" rx="3" fill="#c83e3b" stroke="#1a1e24" stroke-width="1.6"/>
+          <polygon points="80,44 92,70 80,88 68,70" fill="#151920" stroke="#ff5a44" stroke-width="1.6"/>
+          <polygon points="56,162 72,162 64,190" fill="#ff5a44"/>
+          <polygon points="88,162 104,162 96,190" fill="#ff5a44"/>
+        </svg>`,
+        perseus: `<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="80,8 94,54 102,148 80,174 58,148 66,54" fill="#32404f" stroke="#101820" stroke-width="2"/>
+          <polygon points="66,64 12,126 22,156 62,134" fill="#232f3c" stroke="#2ee6a8" stroke-width="1.5"/>
+          <polygon points="94,64 148,126 138,156 98,134" fill="#232f3c" stroke="#2ee6a8" stroke-width="1.5"/>
+          <polygon points="64,132 42,174 54,178 72,148" fill="#2ee6a8" opacity="0.85"/>
+          <polygon points="96,132 118,174 106,178 88,148" fill="#2ee6a8" opacity="0.85"/>
+          <polygon points="80,30 88,64 80,84 72,64" fill="#091118" stroke="#39ff99" stroke-width="1.6"/>
+          <polygon points="68,166 76,166 72,194" fill="#39ff99"/>
+          <polygon points="84,166 92,166 88,194" fill="#39ff99"/>
+        </svg>`
+      };
+      return svgs[shipId] || svgs.apollo;
+    }
+
+    function getWeaponSvg(slot, id) {
+      const svgs = {
+        laser: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="16" width="54" height="20" rx="2" fill="#264a58" stroke="#3ee8ff" stroke-width="1.6"/>
+          <rect x="68" y="18" width="56" height="5" fill="#44ff88" stroke="#183a2a" stroke-width="1"/>
+          <rect x="68" y="29" width="56" height="5" fill="#44ff88" stroke="#183a2a" stroke-width="1"/>
+          <rect x="24" y="21" width="28" height="10" fill="#10242c" stroke="#3ee8ff" stroke-width="1"/>
+          <circle cx="126" cy="20.5" r="2.5" fill="#88ffaa"/><circle cx="126" cy="31.5" r="2.5" fill="#88ffaa"/>
+        </svg>`,
+        gatling: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="14" width="44" height="24" rx="2" fill="#3c3a24" stroke="#ffdd55" stroke-width="1.6"/>
+          <rect x="56" y="15" width="70" height="4" fill="#b8c4cc"/><rect x="56" y="21" width="70" height="4" fill="#d8e2e8"/>
+          <rect x="56" y="27" width="70" height="4" fill="#b8c4cc"/><rect x="56" y="33" width="70" height="4" fill="#90a0aa"/>
+          <rect x="86" y="13" width="7" height="26" fill="#ffdd55"/><rect x="112" y="13" width="6" height="26" fill="#ffdd55"/>
+        </svg>`,
+        scatter: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="14,16 74,14 114,8 124,14 124,38 114,44 74,38 14,36" fill="#3c2a1e" stroke="#ff9b3d" stroke-width="1.6"/>
+          <line x1="74" y1="20" x2="122" y2="14" stroke="#ffbe66" stroke-width="2.5"/>
+          <line x1="74" y1="26" x2="124" y2="26" stroke="#ffbe66" stroke-width="2.5"/>
+          <line x1="74" y1="32" x2="122" y2="38" stroke="#ffbe66" stroke-width="2.5"/>
+          <rect x="24" y="21" width="36" height="10" fill="#ff9b3d" opacity="0.45"/>
+        </svg>`,
+        plasma: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="15" width="62" height="22" rx="3" fill="#183848" stroke="#3ee8ff" stroke-width="1.6"/>
+          <rect x="74" y="20" width="48" height="12" fill="#205a72" stroke="#3ee8ff" stroke-width="1.4"/>
+          <circle cx="86" cy="26" r="4" fill="#55f5ff"/><circle cx="100" cy="26" r="4" fill="#55f5ff"/><circle cx="114" cy="26" r="4" fill="#ffffff"/>
+          <path d="M22,26 Q38,14 54,26 T72,26" stroke="#55f5ff" stroke-width="2" fill="none"/>
+        </svg>`,
+        railgun: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="16" width="44" height="20" fill="#24303e" stroke="#e8f8ff" stroke-width="1.5"/>
+          <rect x="52" y="16" width="80" height="5" fill="#9ab8d4" stroke="#e8f8ff" stroke-width="1"/>
+          <rect x="52" y="31" width="80" height="5" fill="#9ab8d4" stroke="#e8f8ff" stroke-width="1"/>
+          <line x1="54" y1="26" x2="132" y2="26" stroke="#66f2ff" stroke-width="3" stroke-dasharray="10,4"/>
+        </svg>`,
+        prometheus: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="12" width="58" height="28" rx="3" fill="#3a2818" stroke="#ff9a33" stroke-width="1.8"/>
+          <rect x="70" y="15" width="56" height="8" fill="#ffb84d" stroke="#2c1808" stroke-width="1.2"/>
+          <rect x="70" y="29" width="56" height="8" fill="#ffb84d" stroke="#2c1808" stroke-width="1.2"/>
+          <rect x="22" y="19" width="34" height="14" fill="#ff8c2b" opacity="0.5"/>
+        </svg>`,
+        maxim: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="17" width="48" height="18" fill="#3b3e30" stroke="#ffe488" stroke-width="1.6"/>
+          <circle cx="34" cy="36" r="9" fill="#282b20" stroke="#ffe488" stroke-width="1.5"/>
+          <rect x="58" y="21" width="74" height="8" fill="#c8d0c0" stroke="#282b20" stroke-width="1.2"/>
+          <rect x="124" y="19" width="8" height="12" fill="#ffe488"/>
+        </svg>`,
+        kayser: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="10,14 66,12 78,18 128,18 128,34 78,34 66,40 10,38" fill="#3e1824" stroke="#ff4466" stroke-width="1.8"/>
+          <rect x="22" y="21" width="96" height="10" fill="#ff4466" opacity="0.55"/>
+          <line x1="78" y1="26" x2="132" y2="26" stroke="#ffdd88" stroke-width="3"/>
+        </svg>`,
+        fury: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="24,20 102,20 126,26 102,32 24,32" fill="#cddae4" stroke="#3ee8ff" stroke-width="1.5"/>
+          <polygon points="102,20 126,26 102,32" fill="#ffcc33"/>
+          <polygon points="22,12 40,20 26,20" fill="#39ff5a"/><polygon points="22,40 40,32 26,32" fill="#39ff5a"/>
+          <polygon points="10,26 24,21 24,31" fill="#ffaa44"/>
+        </svg>`,
+        tempest: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="28,11 98,11 118,16 98,21 28,21" fill="#c8e8d8" stroke="#55ff88" stroke-width="1.3"/>
+          <polygon points="22,14 28,11 28,21" fill="#55ff88"/>
+          <polygon points="34,31 104,31 124,36 104,41 34,41" fill="#c8e8d8" stroke="#55ff88" stroke-width="1.3"/>
+          <polygon points="28,34 34,31 34,41" fill="#55ff88"/>
+        </svg>`,
+        hornet: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="20,21 96,19 132,26 96,33 20,31" fill="#d8eeff" stroke="#66e8ff" stroke-width="1.6"/>
+          <polygon points="20,10 46,20 28,21" fill="#3ee8ff"/><polygon points="20,42 46,32 28,31" fill="#3ee8ff"/>
+          <polygon points="74,14 90,19 78,20" fill="#ffdf4d"/><polygon points="74,38 90,33 78,32" fill="#ffdf4d"/>
+          <polygon points="8,26 20,22 20,30" fill="#66e8ff"/>
+        </svg>`,
+        cyclops: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="24" y="13" width="76" height="26" rx="6" fill="#3b4858" stroke="#55f0ff" stroke-width="1.8"/>
+          <polygon points="100,15 128,26 100,37" fill="#55f0ff"/>
+          <polygon points="18,8 42,14 26,18" fill="#ff9922"/><polygon points="18,44 42,38 26,34" fill="#ff9922"/>
+          <circle cx="76" cy="26" r="6" fill="#55f0ff" opacity="0.85"/>
+        </svg>`,
+        infyrno: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <rect x="22" y="12" width="80" height="28" rx="5" fill="#442820" stroke="#ff7733" stroke-width="1.8"/>
+          <polygon points="102,14 128,26 102,38" fill="#ff7733"/>
+          <circle cx="44" cy="20" r="4" fill="#ffcc44"/><circle cx="62" cy="20" r="4" fill="#ffcc44"/><circle cx="80" cy="20" r="4" fill="#ffcc44"/>
+          <circle cx="44" cy="32" r="4" fill="#ffcc44"/><circle cx="62" cy="32" r="4" fill="#ffcc44"/><circle cx="80" cy="32" r="4" fill="#ffcc44"/>
+        </svg>`,
+        helios: `<svg viewBox="0 0 140 52" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="76" cy="26" rx="48" ry="16" fill="#341c3c" stroke="#ff44ee" stroke-width="2"/>
+          <polygon points="16,10 42,16 30,26 42,36 16,42 24,26" fill="#ff44ee"/>
+          <circle cx="96" cy="26" r="9" fill="#ff88ff" opacity="0.85"/><circle cx="96" cy="26" r="4" fill="#ffffff"/>
+        </svg>`
+      };
+      return svgs[id] || svgs.laser;
+    }
+
+    let hangarActiveSlot = 'ship'; // 'ship' | 'p1' | 'p2' | 's1' | 's2'
+    let hangarPreviewId = null;
+    let lastDebriefInfo = null;
+
+    function checkStartAudioGuard() {
+      const musicAlreadyPlaying = sfx.bgmMuted || sfx.muted || (menuAudioUnlockedAt > 0 && (performance.now() - menuAudioUnlockedAt) > 200);
+      sfx._bgmPendingGesture = false;
+      sfx.init();
+      if (!musicAlreadyPlaying) {
+        sfx.updateBgm('menu');
+        markMenuAudioUnlocked();
+        return false;
+      }
+      return true;
+    }
+
+    document.getElementById('btn-launch').addEventListener('click', () => {
+      const mDef = getMissionDef(profile.selectedMission);
+      const lbl = `ENTER HANGAR (M${String(mDef.num).padStart(2, '0')}) // 機庫整裝出擊`;
+      if (!checkStartAudioGuard(document.getElementById('btn-launch'), lbl)) return;
+      openBaseHangar(null);
+    });
+    document.getElementById('btn-quick-launch').addEventListener('click', () => {
+      if (!checkStartAudioGuard(document.getElementById('btn-quick-launch'), 'QUICK LAUNCH // 直接出擊')) return;
+      startNewGame(profile.selectedMission);
+    });
     document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
-    document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.init(); startNewGame(); });
-    document.getElementById('btn-relaunch').addEventListener('click', () => { sfx.init(); startNewGame(); });
+    document.getElementById('btn-restart-pause').addEventListener('click', () => { sfx.init(); startNewGame(state.missionNum); });
+    document.getElementById('btn-menu-pause').addEventListener('click', () => returnToMainMenu());
+    document.getElementById('btn-relaunch').addEventListener('click', () => { sfx.init(); startNewGame(state.missionNum); });
+    document.getElementById('btn-menu-gameover').addEventListener('click', () => returnToMainMenu());
+
+    function syncStartModalStats() {
+      const shipDef = getShipDef(profile.equippedShip);
+      const mDef = getMissionDef(profile.selectedMission);
+      const snEl = document.getElementById('start-ship-name');
+      const crEl = document.getElementById('start-credits');
+      const hsEl = document.getElementById('start-highscore');
+      const lbEl = document.getElementById('btn-launch');
+      if (snEl) snEl.textContent = shipDef.name;
+      if (crEl) crEl.textContent = profile.credits.toLocaleString() + ' CR';
+      if (hsEl) hsEl.textContent = state.bestScore.toLocaleString();
+      if (lbEl && state.mode === 'menu') {
+        lbEl.textContent = `ENTER HANGAR (M${String(mDef.num).padStart(2, '0')}) // 機庫整裝出擊`;
+      }
+    }
+
+    function selectHangarSlot(slot) {
+      hangarActiveSlot = slot;
+      if (slot === 'ship') {
+        hangarPreviewId = profile.equippedShip;
+      } else {
+        hangarPreviewId = profile.equippedWeapons[slot];
+      }
+      sfx.playLockBeep(false);
+      renderHangarUI();
+    }
+
+    function renderHangarUI(debriefInfo) {
+      if (debriefInfo !== undefined) lastDebriefInfo = debriefInfo;
+      const activeDebrief = lastDebriefInfo;
+      document.getElementById('hangar-cr-val').textContent = profile.credits.toLocaleString();
+
+      const debriefEl = document.getElementById('debrief-strip');
+      if (activeDebrief) {
+        debriefEl.classList.add('show');
+        debriefEl.innerHTML =
+          `<strong>SUBSPACE EXTRACTION COMPLETE — MISSION ${String(activeDebrief.missionNum).padStart(2, '0')} (${activeDebrief.title}) CLEARED!</strong><br>` +
+          `任務獎金: <strong>+${activeDebrief.baseCr} CR</strong> · 擊殺 (${activeDebrief.kills}): <strong>+${activeDebrief.killCr} CR</strong> · 船體完整 (${activeDebrief.hullPct}%): <strong>+${activeDebrief.hullCr} CR</strong> · 命中率 (${activeDebrief.accPct}%): <strong>+${activeDebrief.accCr} CR</strong> → 合計 <strong style="color:#ffdf4d;">+${activeDebrief.totalCr} CR</strong>`;
+      } else {
+        debriefEl.classList.remove('show');
+        debriefEl.innerHTML = '';
+      }
+
+      const mDef = getMissionDef(profile.selectedMission);
+      document.getElementById('hangar-mission-title').textContent = `MISSION ${String(mDef.num).padStart(2, '0')} — ${mDef.title}`;
+      document.getElementById('hangar-mission-meta').textContent = `${mDef.waves.length} WAVES · BASE REWARD: ${mDef.reward} CR · ${mDef.brief}`;
+      document.getElementById('btn-mission-prev').disabled = profile.selectedMission <= 1;
+      document.getElementById('btn-mission-next').disabled = profile.selectedMission >= profile.highestMission;
+      document.getElementById('btn-hangar-launch').textContent = `COMMIT MISSION ${String(mDef.num).padStart(2, '0')} // 出擊`;
+
+      // Populate Left Bay (Ship in Center + LMB on Left + RMB on Right)
+      const curShip = getShipDef(profile.equippedShip);
+      const curP1 = getWeaponDef('p1', profile.equippedWeapons.p1);
+      const curP2 = getWeaponDef('p2', profile.equippedWeapons.p2);
+      const curS1 = getWeaponDef('s1', profile.equippedWeapons.s1);
+      const curS2 = getWeaponDef('s2', profile.equippedWeapons.s2);
+
+      document.getElementById('fs-svg-ship').innerHTML = getShipSvg(curShip.id);
+      document.getElementById('fs-name-ship').textContent = curShip.name;
+      document.getElementById('fs-svg-p1').innerHTML = getWeaponSvg('p1', curP1.id);
+      document.getElementById('fs-name-p1').textContent = curP1.name;
+      document.getElementById('fs-svg-p2').innerHTML = getWeaponSvg('p2', curP2.id);
+      document.getElementById('fs-name-p2').textContent = curP2.name;
+      document.getElementById('fs-svg-s1').innerHTML = getWeaponSvg('s1', curS1.id);
+      document.getElementById('fs-name-s1').textContent = curS1.name;
+      document.getElementById('fs-ammo-s1').textContent = curShip.missiles;
+      document.getElementById('fs-svg-s2').innerHTML = getWeaponSvg('s2', curS2.id);
+      document.getElementById('fs-name-s2').textContent = curS2.name;
+      document.getElementById('fs-ammo-s2').textContent = curShip.bombs;
+
+      ['ship', 'p1', 'p2', 's1', 's2'].forEach((sl) => {
+        const el = document.getElementById('fs-slot-' + sl);
+        if (el) el.classList.toggle('active', hangarActiveSlot === sl);
+      });
+
+      // Right Inspector + Selector List
+      const inspName = document.getElementById('fs-insp-name');
+      const inspMeta = document.getElementById('fs-insp-meta');
+      const inspSvg = document.getElementById('fs-insp-svg');
+      const inspDesc = document.getElementById('fs-insp-desc');
+      const inspStats = document.getElementById('fs-insp-stats');
+      const inspPrice = document.getElementById('fs-insp-price');
+      const inspBtn = document.getElementById('fs-insp-action-btn');
+      const listHdr = document.getElementById('fs-list-hdr');
+      const listEl = document.getElementById('fs-item-list');
+
+      if (hangarActiveSlot === 'ship') {
+        if (!hangarPreviewId || !SHIP_CATALOG.some((s) => s.id === hangarPreviewId)) {
+          hangarPreviewId = profile.equippedShip;
+        }
+        const s = getShipDef(hangarPreviewId);
+        const owned = profile.ownedShips.includes(s.id);
+        const equipped = profile.equippedShip === s.id;
+        const canAfford = profile.credits >= s.price;
+
+        inspName.textContent = s.name;
+        inspMeta.textContent = s.role;
+        inspSvg.innerHTML = getShipSvg(s.id);
+        inspDesc.textContent = s.desc;
+        const spdPct = Math.min(100, Math.round((s.boost / 120) * 100));
+        const armPct = Math.min(100, Math.round(((s.hull + s.shield) / 330) * 100));
+        const wpnPct = Math.min(100, Math.round(((s.dmgMult * s.rofMult) / 1.45) * 100));
+        const ordPct = Math.min(100, Math.round(((s.missiles + s.bombs * 2.5) / 80) * 100));
+        inspStats.innerHTML =
+          `<div class="ship-stat-row"><span class="ship-stat-lbl">SPEED</span><div class="ship-stat-bar"><div class="ship-stat-fill cyan" style="width:${spdPct}%"></div></div></div>` +
+          `<div class="ship-stat-row"><span class="ship-stat-lbl">ARMOR</span><div class="ship-stat-bar"><div class="ship-stat-fill" style="width:${armPct}%"></div></div></div>` +
+          `<div class="ship-stat-row"><span class="ship-stat-lbl">GUNS</span><div class="ship-stat-bar"><div class="ship-stat-fill amber" style="width:${wpnPct}%"></div></div></div>` +
+          `<div class="ship-stat-row"><span class="ship-stat-lbl">ORDN</span><div class="ship-stat-bar"><div class="ship-stat-fill amber" style="width:${ordPct}%"></div></div></div>`;
+        inspPrice.textContent = owned ? 'PERMANENT UNLOCK' : (s.price.toLocaleString() + ' CR');
+        inspBtn.className = 'ship-btn' + (equipped ? ' equipped' : (!owned ? ' buy' : ''));
+        inspBtn.disabled = equipped || (!owned && !canAfford);
+        inspBtn.textContent = equipped ? 'EQUIPPED' : (owned ? 'EQUIP // 換機' : 'UNLOCK // 購買');
+        inspBtn.onclick = () => {
+          if (!owned) {
+            if (profile.credits < s.price) return;
+            profile.credits -= s.price;
+            profile.ownedShips.push(s.id);
+            profile.equippedShip = s.id;
+            saveProfile();
+            rebuildPlayerModel(s.id);
+            sfx.playPickup();
+          } else if (!equipped) {
+            profile.equippedShip = s.id;
+            saveProfile();
+            rebuildPlayerModel(s.id);
+            sfx.playLockBeep(true);
+          }
+          syncStartModalStats();
+          renderHangarUI();
+        };
+
+        listHdr.textContent = 'SHIP SELECTION // 選擇戰機';
+        listEl.innerHTML = SHIP_CATALOG.map((item) => {
+          const isOwn = profile.ownedShips.includes(item.id);
+          const isEq = profile.equippedShip === item.id;
+          const isSel = hangarPreviewId === item.id;
+          const tagHtml = isEq
+            ? '<span class="fs-item-tag eq">EQUIPPED</span>'
+            : (isOwn ? '<span class="fs-item-tag own">OWNED</span>' : `<span class="fs-item-tag cr">${item.price} CR</span>`);
+          return `<button class="fs-item-row ${isEq ? 'equipped' : ''} ${isSel ? 'selected' : ''}" data-pick-id="${item.id}">
+            <div class="fs-item-thumb">${getShipSvg(item.id)}</div>
+            <div><div class="fs-item-name">${item.name}</div><div class="fs-item-sub">${item.role}</div></div>
+            ${tagHtml}
+          </button>`;
+        }).join('');
+
+        listEl.querySelectorAll('button[data-pick-id]').forEach((row) => {
+          row.addEventListener('click', () => {
+            const pickId = row.getAttribute('data-pick-id');
+            hangarPreviewId = pickId;
+            if (profile.ownedShips.includes(pickId) && profile.equippedShip !== pickId) {
+              profile.equippedShip = pickId;
+              saveProfile();
+              rebuildPlayerModel(pickId);
+              syncStartModalStats();
+              sfx.playLockBeep(true);
+            } else {
+              sfx.playLockBeep(false);
+            }
+            renderHangarUI();
+          });
+        });
+      } else {
+        const slot = hangarActiveSlot;
+        const slotInfo = WEAPON_SLOT_LABELS.find((x) => x.key === slot) || WEAPON_SLOT_LABELS[0];
+        const catalog = WEAPON_CATALOG[slot] || [];
+        const ownedList = profile.ownedWeapons[slot] || [];
+        if (!hangarPreviewId || !catalog.some((w) => w.id === hangarPreviewId)) {
+          hangarPreviewId = profile.equippedWeapons[slot];
+        }
+        const w = getWeaponDef(slot, hangarPreviewId);
+        const owned = ownedList.includes(w.id);
+        const equipped = profile.equippedWeapons[slot] === w.id;
+        const canAfford = profile.credits >= w.price;
+
+        inspName.textContent = w.name;
+        inspMeta.textContent = w.meta;
+        inspSvg.innerHTML = getWeaponSvg(slot, w.id);
+        inspDesc.textContent = w.desc;
+        inspStats.innerHTML = '';
+        inspPrice.textContent = owned ? 'PERMANENT UNLOCK' : (w.price.toLocaleString() + ' CR');
+        inspBtn.className = 'ship-btn' + (equipped ? ' equipped' : (!owned ? ' buy' : ''));
+        inspBtn.disabled = equipped || (!owned && !canAfford);
+        inspBtn.textContent = equipped ? 'EQUIPPED' : (owned ? 'EQUIP // 裝備' : 'UNLOCK // 購買');
+        inspBtn.onclick = () => {
+          if (!owned) {
+            if (profile.credits < w.price) return;
+            profile.credits -= w.price;
+            ownedList.push(w.id);
+            profile.equippedWeapons[slot] = w.id;
+            saveProfile();
+            sfx.playPickup();
+          } else if (!equipped) {
+            profile.equippedWeapons[slot] = w.id;
+            saveProfile();
+            sfx.playLockBeep(true);
+          }
+          syncStartModalStats();
+          renderHangarUI();
+        };
+
+        listHdr.textContent = slotInfo.title;
+        listEl.innerHTML = catalog.map((item) => {
+          const isOwn = ownedList.includes(item.id);
+          const isEq = profile.equippedWeapons[slot] === item.id;
+          const isSel = hangarPreviewId === item.id;
+          const tagHtml = isEq
+            ? '<span class="fs-item-tag eq">EQUIPPED</span>'
+            : (isOwn ? '<span class="fs-item-tag own">OWNED</span>' : `<span class="fs-item-tag cr">${item.price} CR</span>`);
+          return `<button class="fs-item-row ${isEq ? 'equipped' : ''} ${isSel ? 'selected' : ''}" data-pick-id="${item.id}">
+            <div class="fs-item-thumb">${getWeaponSvg(slot, item.id)}</div>
+            <div><div class="fs-item-name">${item.name}</div><div class="fs-item-sub">${item.meta}</div></div>
+            ${tagHtml}
+          </button>`;
+        }).join('');
+
+        listEl.querySelectorAll('button[data-pick-id]').forEach((row) => {
+          row.addEventListener('click', () => {
+            const pickId = row.getAttribute('data-pick-id');
+            hangarPreviewId = pickId;
+            if (ownedList.includes(pickId) && profile.equippedWeapons[slot] !== pickId) {
+              profile.equippedWeapons[slot] = pickId;
+              saveProfile();
+              syncStartModalStats();
+              sfx.playLockBeep(true);
+            } else {
+              sfx.playLockBeep(false);
+            }
+            renderHangarUI();
+          });
+        });
+      }
+    }
+
+    function openBaseHangar(debriefInfo) {
+      state.mode = 'hangar';
+      pointer.firing = false;
+      pointer.firing2 = false;
+      pointer.lmbDown = false;
+      pointer.rmbDown = false;
+      pointer.zoomActive = false;
+      releaseFpsLock();
+      clearDynamicObjects();
+      if (hudUiEl) {
+        hudUiEl.style.transform = '';
+        hudUiEl.classList.remove('hud-critical', 'hud-glitch-burst', 'hud-glitch-burst-alt');
+      }
+      document.body.classList.remove('playing');
+      document.getElementById('start-modal').classList.add('hidden');
+      document.getElementById('pause-modal').classList.add('hidden');
+      document.getElementById('gameover-modal').classList.add('hidden');
+      document.getElementById('missile-alert').classList.remove('show');
+      document.getElementById('banner-msg').classList.remove('show');
+      updateLockPrompt();
+      hangarActiveSlot = 'ship';
+      hangarPreviewId = profile.equippedShip;
+      renderHangarUI(debriefInfo || null);
+      document.getElementById('hangar-modal').classList.remove('hidden');
+      sfx._bgmPendingGesture = false;
+      sfx.init();
+      sfx.updateBgm('menu');
+      menuAudioUnlockedAt = performance.now() - 1000;
+    }
+
+    function triggerSubspaceJumpOut() {
+      state.mode = 'jumping';
+      state.jumpTimer = 0;
+      pointer.firing = false;
+      pointer.firing2 = false;
+      pointer.lmbDown = false;
+      pointer.rmbDown = false;
+      sfx.playJumpIn(true);
+      showBanner('ENGAGING SUBSPACE DRIVE — RETURNING TO BASE...', false);
+    }
+
+    function updateJumpSequence(dt) {
+      state.jumpTimer += dt;
+      const t = Math.min(1, state.jumpTimer / 1.35);
+      camera.fov = 50 + t * 55;
+      camera.updateProjectionMatrix();
+      const jf = document.getElementById('jump-flash');
+      if (jf) jf.style.opacity = String(Math.pow(t, 1.8));
+      if (state.jumpTimer >= 1.35) {
+        if (jf) jf.style.opacity = '0';
+        camera.fov = 50;
+        camera.updateProjectionMatrix();
+        const mDef = getMissionDef(state.missionNum);
+        const baseCr = mDef.reward;
+        const killCr = state.kills * 15;
+        const hullRatio = Math.max(0, Math.min(1, state.player.hull / Math.max(1, state.player.maxHull)));
+        const hullPct = Math.round(hullRatio * 100);
+        const hullCr = Math.round(hullRatio * 150);
+        const accRatio = state.shotsFired > 0 ? Math.min(1, state.shotsHit / state.shotsFired) : 0;
+        const accPct = Math.round(accRatio * 100);
+        const accCr = Math.round(accRatio * 100);
+        const totalCr = baseCr + killCr + hullCr + accCr;
+        profile.credits += totalCr;
+        if (state.missionNum >= profile.highestMission) {
+          profile.highestMission = state.missionNum + 1;
+        }
+        profile.selectedMission = profile.highestMission;
+        saveProfile();
+        syncStartModalStats();
+        openBaseHangar({
+          missionNum: mDef.num,
+          title: mDef.title,
+          kills: state.kills,
+          baseCr,
+          killCr,
+          hullPct,
+          hullCr,
+          accPct,
+          accCr,
+          totalCr
+        });
+      }
+    }
+
+    ['ship', 'p1', 'p2', 's1', 's2'].forEach((slotKey) => {
+      const el = document.getElementById('fs-slot-' + slotKey);
+      if (el) el.addEventListener('click', () => selectHangarSlot(slotKey));
+    });
+    document.getElementById('btn-hangar-gameover').addEventListener('click', () => { sfx.init(); openBaseHangar(null); });
+    document.getElementById('btn-hangar-launch').addEventListener('click', () => { sfx.init(); startNewGame(profile.selectedMission); });
+    document.getElementById('btn-hangar-menu').addEventListener('click', () => returnToMainMenu());
+    document.getElementById('btn-mission-prev').addEventListener('click', () => {
+      if (profile.selectedMission > 1) {
+        profile.selectedMission--;
+        saveProfile();
+        syncStartModalStats();
+        renderHangarUI(null);
+      }
+    });
+    document.getElementById('btn-mission-next').addEventListener('click', () => {
+      if (profile.selectedMission < profile.highestMission) {
+        profile.selectedMission++;
+        saveProfile();
+        syncStartModalStats();
+        renderHangarUI(null);
+      }
+    });
+
 
     // ==================== ENTITIES & WAVE SPAWNING ====================
     function clearDynamicObjects() {
@@ -4173,6 +5493,12 @@
       state.optionDrones = [];
       state.deathSeq = null;
       state.pickups = [];
+      if (state.subspaceNode && state.subspaceNode.group) {
+        scene.remove(state.subspaceNode.group);
+      }
+      state.subspaceNode = null;
+      const jf = document.getElementById('jump-flash');
+      if (jf) jf.style.opacity = '0';
     }
 
     const SQUAD_NAMES = ['INDRA', 'SHAITAN', 'ARJUNA', 'RAKSHASA', 'SCORPION', 'VIPER'];
@@ -4288,31 +5614,88 @@
       state.enemies.push(enemy);
     }
 
+    function spawnSubspaceNode() {
+      if (state.subspaceNode) return;
+      const p = state.player;
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quat).normalize();
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat).normalize();
+      const pos = p.pos.clone()
+        .addScaledVector(fwd, 880)
+        .addScaledVector(right, (Math.random() - 0.5) * 140);
+
+      const group = new THREE.Group();
+      group.position.copy(pos);
+
+      const outerMat = new THREE.MeshBasicMaterial({ color: 0x22aaff, transparent: true, opacity: 0.92, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const outerRing = new THREE.Mesh(new THREE.RingGeometry(44, 62, 36), outerMat);
+      group.add(outerRing);
+
+      const midMat = new THREE.MeshBasicMaterial({ color: 0x66f2ff, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const midRing = new THREE.Mesh(new THREE.RingGeometry(24, 38, 32), midMat);
+      group.add(midRing);
+
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0xdffbff, transparent: true, opacity: 0.85, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const coreDisc = new THREE.Mesh(new THREE.CircleGeometry(22, 28), coreMat);
+      group.add(coreDisc);
+
+      const spokeMat = new THREE.MeshBasicMaterial({ color: 0x88f5ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      for (let k = 0; k < 10; k++) {
+        const sp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 130), spokeMat);
+        sp.rotation.z = (k / 10) * Math.PI;
+        group.add(sp);
+      }
+
+      const beaconMat = new THREE.MeshBasicMaterial({ color: 0x3ee8ff, wireframe: true, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
+      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(72, 1), beaconMat);
+      group.add(beacon);
+
+      scene.add(group);
+      state.subspaceNode = { group, pos, outerRing, midRing, beacon, radius: 75 };
+      sfx.playJumpIn(true);
+      showBanner('AREA CLEAR — FLY TO SUBSPACE NODE TO RETURN TO BASE!', false);
+      updateDirectivesUI();
+    }
+
     function spawnWave(waveNum) {
+      const mDef = getMissionDef(state.missionNum);
+      state.missionTotalWaves = mDef.waves.length;
       state.wave = waveNum;
-      const numInterceptors = Math.min(9, 3 + waveNum);
-      const numBombers = waveNum >= 2 ? Math.min(4, Math.floor(waveNum / 2)) : 0;
-      const hasBoss = waveNum % 3 === 0;
+      const wDef = mDef.waves[Math.min(waveNum - 1, mDef.waves.length - 1)];
+      const numInterceptors = wDef.interceptors || 0;
+      const numBombers = wDef.bombers || 0;
+      const numCorvettes = wDef.corvettes || 0;
+      const hasBoss = numCorvettes > 0;
 
       for (let i = 0; i < numInterceptors; i++) spawnEnemy('interceptor', i);
       for (let i = 0; i < numBombers; i++) spawnEnemy('bomber', i);
-      if (hasBoss) spawnEnemy('corvette', 0);
+      for (let i = 0; i < numCorvettes; i++) spawnEnemy('corvette', i);
 
-      // Resupply some missiles between waves
+      // Resupply some ordnance between waves
       if (waveNum > 1) {
         state.player.missiles = Math.min(state.player.maxMissiles, state.player.missiles + 8);
+        state.player.bombs = Math.min(state.player.maxBombs, state.player.bombs + 2);
       }
 
-      document.getElementById('wave-label').textContent = 'WAVE ' + String(waveNum).padStart(2, '0');
-      showBanner(hasBoss ? `WARNING: CORVETTE TARANIS DETECTED — WAVE ${waveNum}` : `WAVE ${String(waveNum).padStart(2, '0')} — ENGAGE HOSTILES`, hasBoss);
+      document.getElementById('wave-label').textContent = `M${String(mDef.num).padStart(2, '0')} · W${waveNum}/${mDef.waves.length}`;
+      showBanner(
+        hasBoss
+          ? `WARNING: CORVETTE DETECTED — M${String(mDef.num).padStart(2, '0')} WAVE ${waveNum}/${mDef.waves.length}`
+          : `MISSION ${String(mDef.num).padStart(2, '0')}: ${mDef.title} — WAVE ${waveNum}/${mDef.waves.length}`,
+        hasBoss
+      );
       autoAcquireTarget();
       updateDirectivesUI();
     }
 
     function updateDirectivesUI() {
+      const list = document.getElementById('directives-list');
+      if (state.subspaceNode) {
+        const dist = Math.round(state.subspaceNode.pos.distanceTo(state.player.pos));
+        list.innerHTML = `<div class="directive-row node"><span>FLY TO SUBSPACE NODE</span><span>${dist}m</span></div>`;
+        return;
+      }
       const counts = { interceptor: 0, bomber: 0, corvette: 0 };
       state.enemies.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
-      const list = document.getElementById('directives-list');
       const rows = [];
       if (counts.corvette > 0) {
         rows.push(`<div class="directive-row boss"><span>DESTROY TARANIS</span><span>[${counts.corvette}]</span></div>`);
@@ -4324,9 +5707,17 @@
       list.innerHTML = rows.join('');
     }
 
-    function startNewGame() {
+    function startNewGame(missionOverride) {
+      if (missionOverride) {
+        profile.selectedMission = Math.max(1, Math.min(profile.highestMission, missionOverride));
+        saveProfile();
+      }
+      const shipDef = getShipDef(profile.equippedShip);
+      rebuildPlayerModel(shipDef.id);
       clearDynamicObjects();
+      document.getElementById('hangar-modal').classList.add('hidden');
       state.mode = 'playing';
+      state.missionNum = profile.selectedMission || 1;
       state.elapsed = 0;
       state.wave = 1;
       state.waveClearTimer = 0;
@@ -4358,8 +5749,8 @@
       p.quat.identity();
       p.aimQuat.identity();
       p.vel.set(0, 0, -50);
-      p.cruiseSpeed = 60;
-      p.boostSpeed = 90;
+      p.cruiseSpeed = shipDef.cruise;
+      p.boostSpeed = shipDef.boost;
       p.speed = p.cruiseSpeed;
       p.boosting = false;
       p.wasBoosting = false;
@@ -4368,26 +5759,29 @@
       p.scrapMult = 1.0;
       p.magnetMult = 1.0;
       p.laserBarrels = 2;
-      p.laserDmgMult = 1.0;
-      p.fireRateMult = 1.0;
+      p.laserDmgMult = shipDef.dmgMult;
+      p.fireRateMult = shipDef.rofMult;
       p.coolRateMult = 1.0;
       p.plasmaBolts = false;
-      p.primaryWeapon = 'laser';
+      p.primaryWeapon = profile.equippedWeapons.p1 || 'laser';
+      p.primary2Weapon = profile.equippedWeapons.p2 || 'prometheus';
+      p.missileWeapon = profile.equippedWeapons.s1 || 'fury';
+      p.bombWeapon = profile.equippedWeapons.s2 || 'cyclops';
       p.weaponTier = 1;
       p.gradiusLoopRank = 0;
       p.missileSalvo = 1;
-      p.missileDmgMult = 1.0;
+      p.missileDmgMult = shipDef.ordDmgMult;
       p.shieldRegenMult = 1.0;
       p.shieldDelay = 1.6;
       p.optionCount = 0;
       p.droneMaxHp = 35;
-      p.abMult = 1.5;
+      p.abMult = shipDef.boost / Math.max(1, shipDef.cruise);
       p.abRefillMult = 1.0;
       p.upgradesTaken = 0;
-      p.maxHull = 100;
-      p.maxShield = 100;
-      p.maxMissiles = 36;
-      p.maxBombs = 12;
+      p.maxHull = shipDef.hull;
+      p.maxShield = shipDef.shield;
+      p.maxMissiles = shipDef.maxMissiles;
+      p.maxBombs = shipDef.maxBombs;
       p.hull = p.maxHull;
       p.shield = p.maxShield;
       rollGradiusSlots(0);
@@ -4401,8 +5795,8 @@
       p.afterburnerEnergy = 100;
       p.abOverheated = false;
       p.abSparkAcc = 0;
-      p.missiles = 24;
-      p.bombs = 8;
+      p.missiles = shipDef.missiles;
+      p.bombs = shipDef.bombs;
       p.fireCooldown = 0;
       p.fire2Cooldown = 0;
       p.missileCooldown = 0;
@@ -4788,9 +6182,10 @@
       if (p.weaponOverheated) return;
       const isOverdrive = p.overdriveTimer > 0;
 
-      const baseInterval = isOverdrive ? 0.20 : 0.31;
-      const shotInterval = Math.max(0.14, baseInterval / p.fireRateMult);
-      const heatRate = isOverdrive ? (100 / 13.5) : (100 / 8.5);
+      const w2 = getWeaponDef('p2', p.primary2Weapon || 'prometheus');
+      const baseInterval = isOverdrive ? w2.odInterval : w2.interval;
+      const shotInterval = Math.max(0.11, baseInterval / p.fireRateMult);
+      const heatRate = isOverdrive ? (100 / (w2.heatDiv * 1.5)) : (100 / w2.heatDiv);
       const cost = heatRate * shotInterval;
       if (p.weaponEnergy <= 0) {
         triggerWeaponOverheat();
@@ -4807,8 +6202,8 @@
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat).normalize();
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.quat).normalize();
 
-      const laserSpeed = 680;
-      const maxRange = 540;
+      const laserSpeed = w2.speed;
+      const maxRange = w2.range;
 
       const tgt = getLockedTarget();
       const convDist = tgt ? Math.max(60, getTargetAimPos(tgt).distanceTo(camera.position)) : 440;
@@ -4831,9 +6226,10 @@
       }
 
       const offsets = isOverdrive ? [-2.6, -1.1, 1.1, 2.6] : [-2.2, 2.2];
-      const boltMat = isOverdrive ? heavyCannonOdMat : heavyCannonMat;
-      const boltDmg = (isOverdrive ? 38 : 34) * p.laserDmgMult * (0.85 + p.gse.g * 0.06);
-      const baseSpread = 0.018;
+      const boltColor = isOverdrive ? w2.odColor : w2.color;
+      const boltMat = new THREE.MeshBasicMaterial({ color: boltColor, blending: THREE.AdditiveBlending });
+      const boltDmg = (isOverdrive ? w2.odDmg : w2.dmg) * p.laserDmgMult * (0.85 + p.gse.g * 0.06);
+      const baseSpread = w2.spread;
 
       offsets.forEach((ox) => {
         const shotDir = aimDir.clone();
@@ -5030,9 +6426,10 @@
     function fireMissile() {
       const p = state.player;
       if (p.missiles <= 0 || p.missileCooldown > 0) return;
-      const salvoCount = Math.min(p.missileSalvo, p.missiles);
+      const s1 = getWeaponDef('s1', p.missileWeapon || 'fury');
+      const salvoCount = Math.min(p.missileSalvo + (s1.salvoBonus || 0), p.missiles);
       p.missiles -= salvoCount;
-      p.missileCooldown = 0.55;
+      p.missileCooldown = s1.cooldown || 0.55;
 
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quat).normalize();
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat).normalize();
@@ -5058,14 +6455,16 @@
           mesh,
           pos: spawnPos,
           dir: launchDir,
-          speed: 180,
+          speed: s1.speed || 180,
+          turnRate: s1.turnRate || 7.2,
+          trailColor: s1.trailColor || 0xffaa44,
           targetId: tgt ? tgt.id : null,
           targetPart: subLock ? subLock.part : null,
           targetPartIsSub: subLock ? subLock.isSubsystem : false,
-          dmg: Math.round(95 * p.missileDmgMult),
+          dmg: Math.round((s1.dmg || 95) * p.missileDmgMult),
           traveled: 0,
-          maxRange: PLAYER_MISSILE_RANGE,
-          life: 5.5,
+          maxRange: s1.range || PLAYER_MISSILE_RANGE,
+          life: 5.8,
           trailAcc: 0
         });
       }
@@ -5110,8 +6509,9 @@
     function fireBomb() {
       const p = state.player;
       if (p.bombs <= 0 || p.bombCooldown > 0) return;
+      const s2 = getWeaponDef('s2', p.bombWeapon || 'cyclops');
       p.bombs -= 1;
-      p.bombCooldown = 1.05;
+      p.bombCooldown = s2.cooldown || 1.05;
 
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quat).normalize();
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.quat).normalize();
@@ -5133,17 +6533,18 @@
         mesh,
         pos: spawnPos,
         dir: forward.clone(),
-        speed: 115,
-        maxSpeed: 165,
-        turnRate: 3.2,
-        splashRadius: 75,
+        speed: s2.speed || 115,
+        maxSpeed: s2.maxSpeed || 165,
+        turnRate: s2.turnRate || 3.2,
+        splashRadius: s2.splash || 75,
+        trailColor: s2.trailColor || 0x55f0ff,
         targetId: tgt ? tgt.id : null,
         targetPart: subLock ? subLock.part : null,
         targetPartIsSub: subLock ? subLock.isSubsystem : false,
-        dmg: Math.round(260 * p.missileDmgMult),
+        dmg: Math.round((s2.dmg || 260) * p.missileDmgMult),
         traveled: 0,
-        maxRange: 820,
-        life: 7.5,
+        maxRange: s2.range || 820,
+        life: 7.8,
         trailAcc: 0
       });
       state.shake = Math.min(1.8, state.shake + 0.55);
@@ -5495,9 +6896,23 @@
       state.mode = 'gameover';
       if (hudUiEl) { hudUiEl.style.transform = ''; hudUiEl.classList.remove('hud-critical', 'hud-glitch-burst', 'hud-glitch-burst-alt'); }
       const acc = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
+      const killCr = state.kills * 10;
+      const waveCr = Math.max(0, state.wave - 1) * 40;
+      const earnedCr = killCr + waveCr;
+      if (earnedCr > 0) {
+        profile.credits += earnedCr;
+        saveProfile();
+        syncStartModalStats();
+      }
+      const goCrEl = document.getElementById('go-cr-strip');
+      if (goCrEl) {
+        goCrEl.innerHTML = earnedCr > 0
+          ? `任務作戰表現結算：擊殺 +${killCr} CR · 推進波次 +${waveCr} CR → 獲得 <strong>+${earnedCr} CR</strong>（總餘額 ${profile.credits.toLocaleString()} CR）`
+          : `本次出擊未獲得作戰賞金（總餘額 ${profile.credits.toLocaleString()} CR）`;
+      }
       document.getElementById('go-score').textContent = state.score.toLocaleString();
       document.getElementById('go-kills').textContent = state.kills;
-      document.getElementById('go-wave').textContent = state.wave;
+      document.getElementById('go-wave').textContent = `M${String(state.missionNum).padStart(2, '0')}·W${state.wave}`;
       document.getElementById('go-best').textContent = state.bestScore.toLocaleString();
       document.getElementById('go-acc').textContent = acc + '%';
       const goModal = document.getElementById('gameover-modal');
@@ -5941,6 +7356,10 @@
         for (const pk of state.pickups) {
           pk.pos.sub(shift);
           pk.mesh.position.sub(shift);
+        }
+        if (state.subspaceNode) {
+          state.subspaceNode.pos.sub(shift);
+          state.subspaceNode.group.position.sub(shift);
         }
       }
 
@@ -6934,7 +8353,7 @@
 
           if (m.trailAcc > (m.isBomb ? 0.022 : 0.03)) {
             m.trailAcc = 0;
-            spawnSparkBurst(m.pos, m.isBomb ? 0x55f0ff : 0xffaa44, m.isBomb ? 2 : 1, m.isBomb ? 14 : 8);
+            spawnSparkBurst(m.pos, m.trailColor || (m.isBomb ? 0x55f0ff : 0xffaa44), m.isBomb ? 2 : 1, m.isBomb ? 14 : 8);
           }
 
           const applyBombSplash = (origin, directEnemyId) => {
@@ -7217,12 +8636,31 @@
         }
       }
 
-      // Next Wave Check
-      if (state.enemies.length === 0) {
+      // Subspace Node Animation & Extraction Check
+      if (state.subspaceNode) {
+        const sn = state.subspaceNode;
+        sn.group.lookAt(camera.position);
+        sn.outerRing.rotation.z += dt * 1.4;
+        sn.midRing.rotation.z -= dt * 2.2;
+        sn.beacon.rotation.y += dt * 0.9;
+        sn.beacon.rotation.x += dt * 0.5;
+        const distToNode = sn.pos.distanceTo(p.pos);
+        updateDirectivesUI();
+        if (distToNode < sn.radius) {
+          triggerSubspaceJumpOut();
+          return;
+        }
+      } else if (state.enemies.length === 0) {
+        // Next Wave or Spawn Subspace Node after Mission's final wave!
         state.waveClearTimer += dt;
-        if (state.waveClearTimer >= 2.2) {
+        if (state.waveClearTimer >= 2.0) {
           state.waveClearTimer = 0;
-          spawnWave(state.wave + 1);
+          const mDef = getMissionDef(state.missionNum);
+          if (state.wave < mDef.waves.length) {
+            spawnWave(state.wave + 1);
+          } else {
+            spawnSubspaceNode();
+          }
         }
       }
     }
@@ -7560,6 +8998,50 @@
         }
       }
 
+      // 2c. Subspace Extraction Node Waypoint (cyan diamond + off-screen directional arrow!)
+      if (state.subspaceNode) {
+        const sn = state.subspaceNode;
+        const snDist = Math.round(sn.pos.distanceTo(p.pos));
+        const proj = projectToScreen(sn.pos);
+        const onScreen = proj.inFront && proj.x > 40 && proj.x < w - 40 && proj.y > 40 && proj.y < h - 40;
+        hudCtx.save();
+        if (onScreen) {
+          const pulse = 26 + Math.sin(state.elapsed * 6) * 4;
+          hudCtx.strokeStyle = '#3ee8ff';
+          hudCtx.lineWidth = 2.2;
+          hudCtx.beginPath();
+          hudCtx.moveTo(proj.x, proj.y - pulse);
+          hudCtx.lineTo(proj.x + pulse, proj.y);
+          hudCtx.lineTo(proj.x, proj.y + pulse);
+          hudCtx.lineTo(proj.x - pulse, proj.y);
+          hudCtx.closePath();
+          hudCtx.stroke();
+          hudCtx.fillStyle = '#3ee8ff';
+          hudCtx.font = 'bold 11px Consolas, monospace';
+          hudCtx.textAlign = 'center';
+          hudCtx.fillText('SUBSPACE NODE', proj.x, proj.y - pulse - 14);
+          hudCtx.fillStyle = '#dffbff';
+          hudCtx.fillText(snDist + 'm', proj.x, proj.y - pulse - 3);
+        } else {
+          const loc = sn.pos.clone().sub(p.pos).applyQuaternion(invAimQ);
+          const ang = Math.atan2(-loc.y, loc.x);
+          const ringR = arcR + 34;
+          const ax = cx + Math.cos(ang) * ringR;
+          const ay = cy + Math.sin(ang) * ringR;
+          hudCtx.translate(ax, ay);
+          hudCtx.rotate(ang);
+          hudCtx.fillStyle = '#3ee8ff';
+          hudCtx.beginPath();
+          hudCtx.moveTo(13, 0);
+          hudCtx.lineTo(-6, -7);
+          hudCtx.lineTo(-2, 0);
+          hudCtx.lineTo(-6, 7);
+          hudCtx.closePath();
+          hudCtx.fill();
+        }
+        hudCtx.restore();
+      }
+
       // 3. Enemy Target Brackets + Lead Indicator + Off-Screen Pointer
       for (const e of state.enemies) {
         // Draw Corvette Subsystems & Turrets brackets (active locked sub-target highlights in bright gold!)
@@ -7869,6 +9351,28 @@
         radarCtx.fill();
       }
 
+      // Subspace Extraction Node on radar (pulsing cyan diamond)
+      if (state.subspaceNode) {
+        const rel = state.subspaceNode.pos.clone().sub(state.player.pos).applyQuaternion(invQ);
+        const dist = rel.length();
+        const inFront = rel.z <= 0;
+        const nx = rel.x / Math.max(1, dist);
+        const ny = -rel.y / Math.max(1, dist);
+        const radial = inFront
+          ? Math.min(0.68, (dist / radarRange) * 0.68)
+          : 0.72 + Math.min(0.24, (1 - Math.abs(rel.z) / Math.max(1, dist)) * 0.24);
+        const bx = cx + nx * radial * R;
+        const by = cy + ny * radial * R;
+        radarCtx.fillStyle = '#3ee8ff';
+        radarCtx.beginPath();
+        radarCtx.moveTo(bx, by - 6);
+        radarCtx.lineTo(bx + 6, by);
+        radarCtx.lineTo(bx, by + 6);
+        radarCtx.lineTo(bx - 6, by);
+        radarCtx.closePath();
+        radarCtx.fill();
+      }
+
       // Enemies on FreeSpace spherical radar (front = inner/solid, behind = outer ring/hollow)
       for (const e of state.enemies) {
         const rel = e.pos.clone().sub(state.player.pos).applyQuaternion(invQ);
@@ -7924,14 +9428,19 @@
       const pri2Line = document.getElementById('primary2-weapon-line');
       const pri2Stat = document.getElementById('primary2-status');
       if (priName) {
-        const wpnNames = {
-          laser: 'AVENGER TWIN',
-          gatling: 'VULCAN GATLING',
-          plasma: 'PLASMA CANNON',
-          railgun: 'RAIL LANCE',
-          scatter: 'PULSE SCATTER'
-        };
-        priName.textContent = '[L·HOLD] ' + (wpnNames[p.primaryWeapon || 'laser'] || 'AVENGER TWIN');
+        priName.textContent = '[L·HOLD] ' + getWeaponDef('p1', p.primaryWeapon || 'laser').name;
+      }
+      const pri2Name = document.getElementById('primary2-weapon-name');
+      if (pri2Name) {
+        pri2Name.textContent = '[R·HOLD] ' + getWeaponDef('p2', p.primary2Weapon || 'prometheus').name;
+      }
+      const mslName = document.getElementById('missile-weapon-name');
+      if (mslName) {
+        mslName.textContent = '[L·TAP] ' + getWeaponDef('s1', p.missileWeapon || 'fury').name;
+      }
+      const bmbName = document.getElementById('bomb-weapon-name');
+      if (bmbName) {
+        bmbName.textContent = '[R·TAP] ' + getWeaponDef('s2', p.bombWeapon || 'cyclops').name;
       }
       if (p.weaponOverheated) {
         priLine.classList.remove('overdrive');
@@ -8104,9 +9613,13 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
       lastTime = now;
 
-      if (state.mode === 'menu') {
+      if (state.mode === 'menu' || state.mode === 'hangar') {
         updateMenuCamera(dt);
         sfx.updateEngine(0, false, false);
+        sfx.updateAlienEngines([], state.player.pos, state.player.vel, state.player.aimQuat, false);
+      } else if (state.mode === 'jumping') {
+        updateJumpSequence(dt);
+        sfx.updateEngine(state.player.boostSpeed, true, true);
         sfx.updateAlienEngines([], state.player.pos, state.player.vel, state.player.aimQuat, false);
       } else if (state.mode === 'playing') {
         let simDt = dt;
@@ -8127,14 +9640,14 @@
         sfx.updateAlienEngines([], state.player.pos, state.player.vel, state.player.aimQuat, false);
       }
 
-      sfx.updateBgm(state.mode);
+      sfx.updateBgm(state.mode === 'hangar' ? 'menu' : (state.mode === 'jumping' ? 'playing' : state.mode));
       renderer.render(scene, camera);
       drawCenterHud();
       drawRadar();
     }
 
     window.onload = function () {
-      document.getElementById('start-highscore').textContent = state.bestScore.toLocaleString();
+      syncStartModalStats();
       handleResize();
       populateAsteroids(state.asteroids, 14);
       sfx._ensureBgmElements();
