@@ -9295,9 +9295,11 @@
           }
         } else {
           // Swept segment-to-player collision so fast turret & enemy lasers NEVER tunnel through the player at point-blank!
+          const eSeg = tmpV1.copy(l.pos).sub(tmpV3);
+          const eSegLenSq = eSeg.lengthSq();
           const toP = tmpV2.copy(p.pos).sub(tmpV3);
-          const tProjP = segLenSq > 0.0001 ? Math.max(0, Math.min(1, toP.dot(seg) / segLenSq)) : 0;
-          const pDistSq = toP.addScaledVector(seg, -tProjP).lengthSq();
+          const tProjP = eSegLenSq > 0.0001 ? Math.max(0, Math.min(1, toP.dot(eSeg) / eSegLenSq)) : 0;
+          const pDistSq = toP.addScaledVector(eSeg, -tProjP).lengthSq();
           if (pDistSq < 5.6 * 5.6) {
             damagePlayer(l.dmg, l.pos);
             hit = true;
