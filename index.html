@@ -3495,11 +3495,11 @@
         scale: [1.24, 1.18, 1.08]
       }),
       buildShipFromApollo({
-        id: 'hercules', name: 'GTF HERCULES', role: '重裝砲艇 (有R2炸彈 · 無L2飛彈)', price: 600,
-        desc: '前線重裝砲艇：裝甲 140% 兼自帶 0.5/s 回血、護盾 130%、火力 125%、武器回復 130%、配備 R2 炸彈 10 發；代價為較重（機動 75%、速度 85%）及無 L2 飛彈。',
-        slots: { p1: true, p2: true, s1: false, s2: true },
-        hullRegen: 0.5,
-        mult: { speed: 0.85, maneuver: 0.75, abRegen: 0.85, dmg: 1.25, wpnRegen: 1.30, shield: 1.30, shdRegen: 0.95, hull: 1.40, missiles: 0.00, bombs: 1.67 },
+        id: 'hercules', name: 'GTF HERCULES', role: '重型突擊戰機 (全四槽)', price: 600,
+        desc: 'Apollo 重型強化型：完整支援 L1 / R1 / L2 / R2 四槽，裝甲 140% 兼自帶 0.4/s 回血、護盾 125%、火力與武器回復 115%、炸彈 8 發；代價為速度/引擎回復 82%、機動 75%、護盾回復 90%。',
+        slots: { p1: true, p2: true, s1: true, s2: true },
+        hullRegen: 0.4,
+        mult: { speed: 0.82, maneuver: 0.75, abRegen: 0.82, dmg: 1.15, wpnRegen: 1.15, shield: 1.25, shdRegen: 0.90, hull: 1.40, missiles: 1.00, bombs: 1.34 },
         colors: { light: 0x8e99a6, mid: 0x5e6977, dark: 0x232830, trim: 0xd99b26, glow: 0xffb833 },
         scale: [1.14, 1.12, 0.98]
       }),
