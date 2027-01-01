@@ -1500,7 +1500,7 @@
         <div class="g-slot" id="g-slot-1"><div class="g-slot-cost">65</div><div class="g-slot-name">WPN DMG+</div></div>
         <div class="g-slot" id="g-slot-2"><div class="g-slot-cost">110</div><div class="g-slot-name">ORD DMG+</div></div>
         <div class="g-slot" id="g-slot-3"><div class="g-slot-cost">165</div><div class="g-slot-name">SHD MAX+</div></div>
-        <div class="g-slot" id="g-slot-4"><div class="g-slot-cost">235</div><div class="g-slot-name">+1 OPTION</div></div>
+        <div class="g-slot" id="g-slot-4"><div class="g-slot-cost">235</div><div class="g-slot-name">DRONE+</div></div>
       </div>
       <div id="gradius-detail">
         <span class="gd-key" id="gd-key">SPACE</span>
@@ -4312,6 +4312,7 @@
       jumpPortals: [],
       debris: [],
       optionDrones: [],
+      sacrificingDrones: [],
       deathSeq: null,
       pickups: [],
       asteroids: [],
@@ -4961,37 +4962,48 @@
           }
         ]
       },
-      // Slot 5: OPTION DRONE (deploy / L1 weapon performance sync)
+      // Slot 5: Unified DRONE+ (MK I = 1 pt, MK II = 2 pts, MK III = 3 pts... fills missing Option Drones first, overflow upgrades Performance +10%/level!)
       {
         pool: [
           {
-            id: 'drone_num',
-            label: '+1 OPTION',
-            fullName: 'OPTION DRONE',
-            detail: (mult, rank, p) => `Deploy Invincible Option Drone (${state.optionDrones.length + 1} of ${p.maxDrones || 2} Active)`,
-            banner: (mk) => `OPTION DRONE ${mk} DEPLOYED!`,
-            apply: (p, mult) => {
-              const maxD = p.maxDrones || 2;
-              if (state.optionDrones.length < maxD) {
-                spawnOptionDrone(state.optionDrones.length);
-                p.optionCount = state.optionDrones.length;
-              } else {
-                p.dronePerf = Math.min(150, (p.dronePerf || 50) + Math.round(10 * mult));
-              }
-            }
-          },
-          {
-            id: 'drone_perf',
-            label: 'DRONE PERF+',
-            fullName: 'OPTION DRONE PERFORMANCE',
+            id: 'drone_plus',
+            label: 'DRONE+',
+            fullName: 'OPTION DRONE+',
             detail: (mult, rank, p) => {
-              const inc = Math.round(10 * mult);
-              const nextPct = Math.min(150, (p.dronePerf || 50) + inc);
-              return `Option Drone Primary Weapon Sync +${inc}% (Now ${nextPct}% of Player Weapon)`;
+              const pts = (rank || 0) + 1;
+              const maxD = p.maxDrones || 2;
+              const curD = state.optionDrones.length;
+              const addD = Math.min(Math.max(0, maxD - curD), pts);
+              const perfLv = pts - addD;
+              const parts = [];
+              if (addD > 0) {
+                parts.push(`Deploy ${addD} Option Drone${addD > 1 ? 's' : ''} (${curD + addD} of ${maxD} Active)`);
+              }
+              if (perfLv > 0) {
+                const inc = perfLv * 10;
+                const nextPct = Math.min(150, (p.dronePerf || 50) + inc);
+                parts.push(`Option Drone Weapon Sync +${inc}% (Now ${nextPct}%)`);
+              }
+              return parts.join(' & ');
             },
-            banner: (mk) => `OPTION DRONE PERFORMANCE ${mk} — ${state.player.dronePerf || 50}% WEAPON SYNC!`,
-            apply: (p, mult) => {
-              p.dronePerf = Math.min(150, (p.dronePerf || 50) + Math.round(10 * mult));
+            banner: (mk) => state._lastDronePlusBanner || `OPTION DRONE+ ${mk} ACTIVATED!`,
+            apply: (p, mult, rank) => {
+              const pts = (rank || 0) + 1;
+              const maxD = p.maxDrones || 2;
+              const curD = state.optionDrones.length;
+              const addD = Math.min(Math.max(0, maxD - curD), pts);
+              const perfLv = pts - addD;
+              for (let k = 0; k < addD; k++) {
+                spawnOptionDrone(state.optionDrones.length);
+              }
+              p.optionCount = state.optionDrones.length;
+              if (perfLv > 0) {
+                p.dronePerf = Math.min(150, (p.dronePerf || 50) + perfLv * 10);
+              }
+              const msgParts = [];
+              if (addD > 0) msgParts.push(`+${addD} OPTION DRONE${addD > 1 ? 'S' : ''}`);
+              if (perfLv > 0) msgParts.push(`SYNC ${p.dronePerf}%`);
+              state._lastDronePlusBanner = `DRONE+ ${formatMkRank(rank || 0)} — ${msgParts.join(' & ')}!`;
             }
           }
         ]
@@ -5021,15 +5033,7 @@
           });
           if (pool.length === 0) pool = tier.pool.slice(0, 2);
         }
-        // Slot 5 (Option Drone): never roll DRONE PERF+ at 0 drones; always roll DRONE PERF+ when at ship's maxDrones cap (2 for fighters, 3 for Bomber)
-        if (idx === 4) {
-          const maxD = state.player.maxDrones || 2;
-          if (state.optionDrones.length === 0) {
-            pool = tier.pool.filter((item) => item.id !== 'drone_perf');
-          } else if (state.optionDrones.length >= maxD) {
-            pool = tier.pool.filter((item) => item.id !== 'drone_num');
-          }
-        }
+        // Slot 5 (DRONE+): unified perk automatically scales with MK rank & current drone count
         const pick = pool[Math.floor(Math.random() * pool.length)];
         return { perk: pick, rank };
       });
@@ -6074,6 +6078,7 @@
       state.jumpPortals.forEach((jp) => scene.remove(jp.group));
       state.debris.forEach((d) => scene.remove(d.mesh));
       state.optionDrones.forEach((od) => scene.remove(od.mesh));
+      state.sacrificingDrones.forEach((sd) => scene.remove(sd.mesh));
       state.pickups.forEach((pk) => scene.remove(pk.mesh));
       state.enemies = [];
       state.lasers = [];
@@ -6083,6 +6088,7 @@
       state.jumpPortals = [];
       state.debris = [];
       state.optionDrones = [];
+      state.sacrificingDrones = [];
       state.deathSeq = null;
       state.pickups = [];
       if (state.subspaceNode && state.subspaceNode.group) {
@@ -6152,12 +6158,17 @@
         showBanner('SUBSPACE SIGNATURE DETECTED — CORVETTE JUMPING IN!', true);
       }
 
-      const scaleFactor = 1 + (state.wave - 1) * 0.22;
+      const mLvl = Math.max(0, (state.missionNum || 1) - 1);
+      const scaleFactor = 1 + mLvl * 0.28 + (state.wave - 1) * 0.14;
+      const spdScale = 1 + Math.min(0.45, mLvl * 0.07);
+      const dmgScale = +(1 + mLvl * 0.16).toFixed(2);
+      const rofScale = +(1 + Math.min(0.75, mLvl * 0.10)).toFixed(2);
+      const scoreScale = 1 + mLvl * 0.20;
       const cfg = type === 'corvette'
-        ? { maxShield: 0, maxHull: Math.round(920 * scaleFactor), speed: 9.5, radius: 62.0, score: 2400, label: 'SCV TARANIS', sub: 'HEAVY CORVETTE' }
+        ? { maxShield: 0, maxHull: Math.round(920 * scaleFactor), speed: +(9.5 * (1 + Math.min(0.30, mLvl * 0.05))).toFixed(1), radius: 62.0, score: Math.round(2400 * scoreScale), label: 'SCV TARANIS', sub: 'HEAVY CORVETTE' }
         : type === 'bomber'
-        ? { maxShield: Math.round(125 * scaleFactor), maxHull: Math.round(135 * scaleFactor), speed: 54, radius: 19.5, score: 450, label: `ARJUNA ${indexInWave + 1}`, sub: 'SB ASSAULT BOMBER' }
-        : { maxShield: Math.round(68 * scaleFactor), maxHull: Math.round(65 * scaleFactor), speed: 74, radius: 12.5, score: 250, label: `${SQUAD_NAMES[state.wave % SQUAD_NAMES.length]} ${indexInWave + 1}`, sub: 'SF SHAITAN FIGHTER' };
+        ? { maxShield: Math.round(125 * scaleFactor), maxHull: Math.round(135 * scaleFactor), speed: Math.round(54 * spdScale), radius: 19.5, score: Math.round(450 * scoreScale), label: `ARJUNA ${indexInWave + 1}`, sub: 'SB ASSAULT BOMBER' }
+        : { maxShield: Math.round(68 * scaleFactor), maxHull: Math.round(65 * scaleFactor), speed: Math.round(74 * spdScale), radius: 12.5, score: Math.round(250 * scoreScale), label: `${SQUAD_NAMES[state.wave % SQUAD_NAMES.length]} ${indexInWave + 1}`, sub: 'SF SHAITAN FIGHTER' };
 
       const enemy = {
         id: state.nextEnemyId++,
@@ -6172,6 +6183,8 @@
         jumpTimer: type === 'corvette' ? 1.75 : 0.85,
         vel: new THREE.Vector3(),
         speed: cfg.speed,
+        dmgScale,
+        rofScale,
         radius: cfg.radius,
         shield: cfg.maxShield,
         maxShield: cfg.maxShield,
@@ -6869,23 +6882,28 @@
       sfx.playHeavyCannon(isOverdrive);
     }
 
-    function fireEnemyLaser(enemy, aimDir, originPos) {
+    function fireEnemyLaser(enemy, aimDir, originPos, opts) {
+      const o = opts || {};
       const mesh = new THREE.Mesh(enemyLaserGeo, enemyLaserMat);
+      if (o.boltScale) mesh.scale.set(o.boltScale, o.boltScale, o.boltScale * 1.15);
       const spawnPos = originPos ? originPos.clone().addScaledVector(aimDir, 3.5) : enemy.pos.clone().addScaledVector(aimDir, enemy.radius + 2.5);
       mesh.position.copy(spawnPos);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), aimDir);
       scene.add(mesh);
+      const speed = o.speed || 380;
+      const baseDmg = (o.dmg !== undefined) ? o.dmg : (enemy.type === 'corvette' ? 10 : (enemy.type === 'bomber' ? 6.5 : 4.5));
+      const dmg = +(baseDmg * (enemy.dmgScale || 1.0)).toFixed(1);
       state.lasers.push({
         fromPlayer: false,
         mesh,
         pos: spawnPos,
-        vel: aimDir.clone().multiplyScalar(380),
-        dmg: enemy.type === 'corvette' ? 10 : (enemy.type === 'bomber' ? 6.5 : 4.5),
+        vel: aimDir.clone().multiplyScalar(speed),
+        dmg,
         traveled: 0,
-        maxRange: ENEMY_LASER_RANGE,
-        life: 2.4
+        maxRange: o.maxRange || ENEMY_LASER_RANGE,
+        life: o.life || 2.4
       });
-      if (enemy.pos.distanceTo(state.player.pos) < 580) {
+      if (enemy.pos.distanceTo(state.player.pos) < (o.sfxRange || 580)) {
         sfx.playEnemyLaser();
       }
     }
@@ -6940,9 +6958,10 @@
     }
 
     function fireEnemyMissile(enemy) {
-      const wIdx = Math.max(0, (state.wave || 1) - 1);
-      // Wave-scaled simultaneous incoming missile cap: Wave 1-2 = 1, Wave 3-5 = 2, Wave 6+ = 3
-      const maxIncoming = state.wave <= 2 ? 1 : (state.wave <= 5 ? 2 : 3);
+      const mLvl = Math.max(0, (state.missionNum || 1) - 1);
+      const wIdx = Math.max(0, (state.wave || 1) - 1) + mLvl * 1.5;
+      // Mission & wave-scaled simultaneous incoming missile cap: early = 1, mid = 2, late = 3
+      const maxIncoming = wIdx < 1.5 ? 1 : (wIdx < 4.5 ? 2 : 3);
       const activeIncoming = state.missiles.filter((m) => !m.fromPlayer).length;
       if (activeIncoming >= maxIncoming) return;
 
@@ -6955,19 +6974,19 @@
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), dir);
       scene.add(mesh);
 
-      // Wave-scaled tracking: easy to shake in early waves, progressively tighter & faster later!
-      const turnRate = Math.min(1.42, 0.55 + wIdx * 0.11);
-      const mMaxSpd = Math.min(108, 70 + wIdx * 4.5);
-      const mLife = Math.min(8.8, 5.8 + wIdx * 0.35);
-      const breakAng = Math.min(0.95, 0.58 + wIdx * 0.05);
-      const breakPerp = Math.min(68, 44 + wIdx * 3.5);
+      // Mission & wave-scaled tracking: easy to shake early, progressively tighter & faster later!
+      const turnRate = Math.min(1.42, 0.55 + wIdx * 0.10);
+      const mMaxSpd = Math.min(112, 70 + wIdx * 4.2);
+      const mLife = Math.min(8.8, 5.8 + wIdx * 0.30);
+      const breakAng = Math.min(0.95, 0.58 + wIdx * 0.045);
+      const breakPerp = Math.min(68, 44 + wIdx * 3.2);
 
       state.missiles.push({
         fromPlayer: false,
         mesh,
         pos: spawnPos,
         dir,
-        speed: Math.min(72, 52 + wIdx * 2.5),
+        speed: Math.min(76, 52 + wIdx * 2.4),
         maxSpeed: mMaxSpd,
         maxTurnRate: turnRate,
         breakAng,
@@ -6975,7 +6994,7 @@
         lostLock: false,
         hp: 20,
         hitRadius: 3.4,
-        dmg: 36,
+        dmg: Math.round(36 * (enemy.dmgScale || 1.0)),
         traveled: 0,
         maxRange: ENEMY_MISSILE_RANGE,
         life: mLife,
@@ -7543,18 +7562,34 @@
 
       if (p.hull <= 0) {
         if (state.optionDrones.length > 0) {
-          // Invincible Option Drone sacrifices itself to block the fatal blow!
+          // Invincible Option Drone leaps in front of the player and heroically sacrifices itself!
           const od = state.optionDrones.pop();
           p.optionCount = state.optionDrones.length;
-          spawnExplosion(od.pos, false);
-          scene.remove(od.mesh);
-          spawnSparkBurst(p.pos, 0x3ee8ff, 22, 68);
-          spawnShieldCollapse(p.pos, 11.5, true);
+          // Switch drone materials to incandescent white-gold flare for visible heroic sacrifice
+          od.mesh.traverse((child) => {
+            if (child.isMesh && child.material && child.material.emissive) {
+              child.material = child.material.clone();
+              child.material.emissive.setHex(0x88f4ff);
+              child.material.emissiveIntensity = 2.6;
+            }
+          });
+          if (od.coreMat) od.coreMat.color.setHex(0xffffff);
+          const sideSign = (state.optionDrones.length % 2 === 0) ? 1 : -1;
+          state.sacrificingDrones.push({
+            mesh: od.mesh,
+            pos: od.pos.clone(),
+            timer: 0.42,
+            maxTimer: 0.42,
+            sideSign,
+            sparkAcc: 0
+          });
+          spawnSparkBurst(p.pos, 0x3ee8ff, 26, 72);
+          spawnShieldCollapse(p.pos, 12.0, true);
           p.hull = Math.max(prevHull, Math.round(p.maxHull * 0.20));
-          p.sacrificeInvuln = 1.5;
-          p.shieldFlash = 0.55;
-          state.shake = Math.min(2.8, state.shake + 1.45);
-          state.fovPunch = Math.max(state.fovPunch, 2.8);
+          p.sacrificeInvuln = 1.65;
+          p.shieldFlash = 0.65;
+          state.shake = Math.min(2.8, state.shake + 1.55);
+          state.fovPunch = Math.max(state.fovPunch, 3.0);
           sfx.playHit(false, 'shieldBreak', 0);
           showBanner('OPTION DRONE SACRIFICED — FATAL HIT BLOCKED!', true);
           return;
@@ -8120,6 +8155,10 @@
           od.pos.sub(shift);
           od.mesh.position.sub(shift);
         }
+        for (const sd of state.sacrificingDrones) {
+          sd.pos.sub(shift);
+          sd.mesh.position.sub(shift);
+        }
         for (const pk of state.pickups) {
           pk.pos.sub(shift);
           pk.mesh.position.sub(shift);
@@ -8181,21 +8220,36 @@
         if (playerModel.muzzleLight && playerModel.muzzleLight.intensity > 0) playerModel.muzzleLight.intensity = 0;
       }
 
-      // Update Unmanned Fighter Option Drones in wide, sightline-clear formation (never blocking crosshair!)
+      // Update Unmanned Fighter Option Drones: wide formation normally, TIGHT protective orbit around player when Shield is down!
       const droneFormations = [
         { x: -9.0, y: -1.1, z: -1.8 },
         { x:  9.0, y: -1.1, z: -1.8 },
         { x:  0.0, y: -3.9, z: -2.4 }
       ];
+      const isAegisMode = p.shield <= 0 && state.optionDrones.length > 0;
+      const droneCount = Math.max(1, state.optionDrones.length);
       const droneSpdRatio = Math.max(0.25, p.speed / p.cruiseSpeed);
       state.optionDrones.forEach((od, idx) => {
-        const f = droneFormations[idx % droneFormations.length];
         const hoverY = Math.sin(state.elapsed * 3.8 + idx * 1.9) * 0.24;
-        const targetPos = tmpV1.copy(p.pos)
-          .addScaledVector(right, f.x)
-          .addScaledVector(up, f.y + hoverY)
-          .addScaledVector(forward, f.z);
-        od.pos.lerp(targetPos, Math.min(1, dt * 9.0));
+        let targetPos;
+        if (isAegisMode) {
+          // Shield-Guard Mode: all Option Drones hug tightly around player fuselage in full camera view!
+          const ang = state.elapsed * 2.5 + (idx * Math.PI * 2) / droneCount;
+          const radX = 4.35;
+          const radY = 1.65;
+          const tightZ = 0.65 + Math.sin(ang) * 1.25;
+          targetPos = tmpV1.copy(p.pos)
+            .addScaledVector(right, Math.cos(ang) * radX)
+            .addScaledVector(up, -0.35 + Math.sin(ang) * radY)
+            .addScaledVector(forward, tightZ);
+        } else {
+          const f = droneFormations[idx % droneFormations.length];
+          targetPos = tmpV1.copy(p.pos)
+            .addScaledVector(right, f.x)
+            .addScaledVector(up, f.y + hoverY)
+            .addScaledVector(forward, f.z);
+        }
+        od.pos.lerp(targetPos, Math.min(1, dt * (isAegisMode ? 12.5 : 9.0)));
         od.mesh.position.copy(od.pos).addScaledVector(forward, -p.recoilOffset * 0.35);
         od.mesh.quaternion.copy(p.quat);
         od.mesh.rotateZ(p.bankVisual * 0.9);
@@ -8215,7 +8269,11 @@
           }
         }
         if (od.coreMat) {
-          od.coreMat.color.setHex((p.dronePerf || 50) >= 100 ? 0xffe866 : 0x3ee8ff);
+          if (isAegisMode) {
+            od.coreMat.color.setHex(Math.sin(state.elapsed * 18) > 0 ? 0xffe866 : 0xffffff);
+          } else {
+            od.coreMat.color.setHex((p.dronePerf || 50) >= 100 ? 0xffe866 : 0x3ee8ff);
+          }
         }
 
         // Autonomous Single-Barrel Player-L1 Fire targeting nearest living enemy!
@@ -8286,6 +8344,39 @@
           }
         }
       });
+
+      // Animate heroically sacrificing Option Drones right in view of the player before detonating!
+      for (let si = state.sacrificingDrones.length - 1; si >= 0; si--) {
+        const sd = state.sacrificingDrones[si];
+        sd.timer -= dt;
+        const prog = 1 - Math.max(0, sd.timer / sd.maxTimer);
+        // Dart into visible intercept point beside/ahead of player fuselage so player watches it take the blow!
+        const interceptPos = tmpV1.copy(p.pos)
+          .addScaledVector(right, sd.sideSign * (2.5 - prog * 0.8))
+          .addScaledVector(up, 0.55 + prog * 0.55)
+          .addScaledVector(forward, 3.8 + prog * 1.4);
+        sd.pos.lerp(interceptPos, Math.min(1, dt * 22.0));
+        sd.mesh.position.copy(sd.pos);
+        sd.mesh.position.x += (Math.random() - 0.5) * 0.55;
+        sd.mesh.position.y += (Math.random() - 0.5) * 0.55;
+        sd.mesh.quaternion.copy(p.quat);
+        sd.mesh.rotateZ(prog * 9.5 * sd.sideSign);
+        sd.mesh.rotateX(prog * 4.2);
+        sd.sparkAcc += dt;
+        if (sd.sparkAcc >= 0.045) {
+          sd.sparkAcc = 0;
+          spawnSparkBurst(sd.pos, prog > 0.55 ? 0xffbb33 : 0x66f2ff, 8, 52);
+          spawnImpactFlash(sd.pos, 0x99f8ff, 1.1, 4.4, 0.08);
+        }
+        if (sd.timer <= 0) {
+          spawnExplosion(sd.pos, true);
+          spawnShieldCollapse(sd.pos, 10.5, true);
+          spawnDeathDebris(sd.pos);
+          sfx.playExplosion(true, 0);
+          scene.remove(sd.mesh);
+          state.sacrificingDrones.splice(si, 1);
+        }
+      }
 
       const spdRatio = Math.max(0, p.speed / p.cruiseSpeed); // 0 = stop, 1 = 100 cruise, 1.5 = 150 afterburner
       const flameLen = p.boosting ? (2.65 + (spdRatio - 1) * 1.1) : (0.16 + spdRatio * 1.05);
@@ -8894,28 +8985,52 @@
             }
           }
           if (e.turrets) {
+            let aliveTurrets = 0;
             for (const tur of e.turrets) {
               tur.mesh.getWorldPosition(tur.worldPos);
               if (tur.destroyed) continue;
+              aliveTurrets++;
+              const tDist = tur.worldPos.distanceTo(p.pos);
+              // Proximity lethality curve: 0.0 at 680m -> 1.0 at <=110m (closer = much faster, tighter, deadlier!)
+              const prox = Math.max(0, Math.min(1, 1 - (tDist - 110) / 570));
               if (tur.flash > 0) {
                 tur.flash = Math.max(0, tur.flash - dt);
                 tur.mat.emissive.setHex(0xffffff);
                 tur.mat.emissiveIntensity = 1.8;
               } else {
-                tur.mat.emissive.setHex(0xaa1111);
-                tur.mat.emissiveIntensity = 0.75;
+                tur.mat.emissive.setHex(prox > 0.65 ? 0xff2200 : 0xaa1111);
+                tur.mat.emissiveIntensity = 0.75 + prox * 1.45;
               }
               tur.fireCooldown -= dt;
-              if (tur.fireCooldown <= 0 && dist < 660) {
-                const tDist = tur.worldPos.distanceTo(p.pos);
-                const lead = p.pos.clone().addScaledVector(p.vel, (tDist / 380) * 0.55);
+              if (tur.fireCooldown <= 0 && tDist < 740) {
+                const boltSpeed = 380 + prox * 120; // 380 far -> 500 point-blank
+                const leadFactor = 0.50 + prox * 0.28; // 0.50 far -> 0.78 point-blank
+                const spread = 0.060 * (1 - prox * 0.63); // 0.060 far -> 0.022 point-blank
+                const boltDmg = +(8 + prox * 6).toFixed(1); // 8 far -> 14 point-blank
+                const lead = p.pos.clone().addScaledVector(p.vel, (tDist / boltSpeed) * leadFactor);
                 const aim = lead.sub(tur.worldPos).normalize();
-                aim.x += (Math.random() - 0.5) * 0.065;
-                aim.y += (Math.random() - 0.5) * 0.065;
+                aim.x += (Math.random() - 0.5) * spread;
+                aim.y += (Math.random() - 0.5) * spread;
                 aim.normalize();
-                fireEnemyLaser(e, aim, tur.worldPos);
-                e.firingAtPlayerTimer = 1.9;
-                tur.fireCooldown = 1.25 + Math.random() * 0.85;
+                fireEnemyLaser(e, aim, tur.worldPos, {
+                  speed: boltSpeed,
+                  dmg: boltDmg,
+                  maxRange: 780,
+                  sfxRange: 680,
+                  boltScale: 1.0 + prox * 0.25
+                });
+                spawnImpactFlash(tur.worldPos, 0xff4422, 0.85, 3.4 + prox * 1.6, 0.085);
+                e.firingAtPlayerTimer = 2.0;
+                // Continuous fire: 1.10s far -> 0.50s point-blank (scales faster with higher missions via e.rofScale)
+                const baseInt = (1.10 - prox * 0.60) / (e.rofScale || 1.0);
+                tur.fireCooldown = Math.max(0.28, baseInt * (0.92 + Math.random() * 0.16));
+              }
+            }
+            if (aliveTurrets > 0 && dist < 220) {
+              e.killZoneWarnCd = Math.max(0, (e.killZoneWarnCd || 0) - dt);
+              if (e.killZoneWarnCd <= 0) {
+                showBanner('⚠ CAPITAL TURRET KILL ZONE — EVADE OR DESTROY TURRETS!', true);
+                e.killZoneWarnCd = 4.2;
               }
             }
           }
@@ -8943,7 +9058,7 @@
             if (e.fireCooldown <= 0 && dist < 580 && eFwd.dot(dirToPlayer) > 0.72) {
               e.burstLeft = e.type === 'bomber' ? 3 : (Math.random() < 0.55 ? 3 : 2);
               e.burstTimer = 0;
-              e.fireCooldown = e.type === 'bomber' ? (1.15 + Math.random() * 0.45) : (1.25 + Math.random() * 0.55);
+              e.fireCooldown = (e.type === 'bomber' ? (1.15 + Math.random() * 0.45) : (1.25 + Math.random() * 0.55)) / (e.rofScale || 1.0);
             }
           }
         }
@@ -9179,8 +9294,11 @@
             }
           }
         } else {
-          // Option Drones are invincible to enemy fire (they only sacrifice on a fatal blow to the player)
-          if (l.pos.distanceTo(p.pos) < 5.0) {
+          // Swept segment-to-player collision so fast turret & enemy lasers NEVER tunnel through the player at point-blank!
+          const toP = tmpV2.copy(p.pos).sub(tmpV3);
+          const tProjP = segLenSq > 0.0001 ? Math.max(0, Math.min(1, toP.dot(seg) / segLenSq)) : 0;
+          const pDistSq = toP.addScaledVector(seg, -tProjP).lengthSq();
+          if (pDistSq < 5.6 * 5.6) {
             damagePlayer(l.dmg, l.pos);
             hit = true;
           }
