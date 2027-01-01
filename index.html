@@ -1244,11 +1244,14 @@
         this.alienSampleVoices = [];
         this.alienSampleVoices2 = [];
         this.titleBgmEl = null;
-        this.bgmEl = null;
+        this.bgmEl = null;        // ./sfx/space_bgm.mp3 (Space Ambiance Noise)
+        this.musicEl = null;      // ./sfx/combat_bgm.mp3 (In-Game Background Music)
         this.titleBgmReady = false;
         this.bgmReady = false;
+        this.musicReady = false;
         this.titleBgmFailed = false;
         this.bgmFailed = false;
+        this.musicFailed = false;
         this.bgmMuted = false;
         this._bgmPendingGesture = false;
         this.synthBgm = null;
@@ -1276,6 +1279,7 @@
         if (!isHttp) {
           this.titleBgmFailed = true;
           this.bgmFailed = true;
+          this.musicFailed = true;
           return;
         }
         if (!this.titleBgmEl) {
@@ -1289,16 +1293,29 @@
             this.titleBgmEl = titleBgm;
           } catch (e) { this.titleBgmFailed = true; }
         }
+        // Track 1 (In-Game): Space Ambiance Noise (existing ./sfx/space_bgm.mp3)
         if (!this.bgmEl) {
           try {
-            const bgm = new Audio('./sfx/space_bgm.mp3');
-            bgm.loop = true;
-            bgm.volume = 0.34;
-            bgm.preload = 'auto';
-            bgm.addEventListener('canplay', () => { this.bgmReady = true; this.bgmFailed = false; });
-            bgm.addEventListener('error', () => { this.bgmFailed = true; });
-            this.bgmEl = bgm;
+            const amb = new Audio('./sfx/space_bgm.mp3');
+            amb.loop = true;
+            amb.volume = 0.24;
+            amb.preload = 'auto';
+            amb.addEventListener('canplay', () => { this.bgmReady = true; this.bgmFailed = false; });
+            amb.addEventListener('error', () => { this.bgmFailed = true; });
+            this.bgmEl = amb;
           } catch (e) { this.bgmFailed = true; }
+        }
+        // Track 2 (In-Game): Dedicated Background Music (./sfx/combat_bgm.mp3, layered simultaneously over ambiance)
+        if (!this.musicEl) {
+          try {
+            const mus = new Audio('./sfx/combat_bgm.mp3');
+            mus.loop = true;
+            mus.volume = 0.22;
+            mus.preload = 'auto';
+            mus.addEventListener('canplay', () => { this.musicReady = true; this.musicFailed = false; });
+            mus.addEventListener('error', () => { this.musicFailed = true; });
+            this.musicEl = mus;
+          } catch (e) { this.musicFailed = true; }
         }
       }
       _ensureSynthBgm() {
@@ -1685,16 +1702,20 @@
       updateBgm(mode) {
         this._desiredBgmMode = mode;
         this._ensureBgmElements();
-        const mutedAll = this.muted || this.bgmMuted;
-        if (mutedAll) {
-          if (this.titleBgmEl) { try { this.titleBgmEl.pause(); } catch (e) {} }
-          if (this.bgmEl) { try { this.bgmEl.pause(); } catch (e) {} }
-          this._tickSynthBgm(mode, false, 0);
-          return;
-        }
+        const musicMuted = this.muted || this.bgmMuted;
+        const ambMuted = this.muted;
+
         if (mode === 'menu') {
           if (this.bgmEl) {
             try { this.bgmEl.pause(); this.bgmEl.currentTime = 0; } catch (e) {}
+          }
+          if (this.musicEl) {
+            try { this.musicEl.pause(); this.musicEl.currentTime = 0; } catch (e) {}
+          }
+          if (musicMuted) {
+            if (this.titleBgmEl) { try { this.titleBgmEl.pause(); } catch (e) {} }
+            this._tickSynthBgm(mode, false, 0);
+            return;
           }
           const useExternalOpening = this.titleBgmEl && !this.titleBgmFailed;
           if (useExternalOpening) {
@@ -1713,32 +1734,58 @@
           } else {
             this._tickSynthBgm('menu', true, 0.34);
           }
-        } else {
-          if (this.titleBgmEl) {
-            try {
-              if (!this.titleBgmEl.paused) this.titleBgmEl.pause();
-              this.titleBgmEl.volume = 0;
-              this.titleBgmEl.currentTime = 0;
-            } catch (e) {}
+          return;
+        }
+
+        // Gameplay / Paused / Dying / Gameover: stop Opening track immediately
+        if (this.titleBgmEl) {
+          try {
+            if (!this.titleBgmEl.paused) this.titleBgmEl.pause();
+            this.titleBgmEl.volume = 0;
+            this.titleBgmEl.currentTime = 0;
+          } catch (e) {}
+        }
+
+        // Track 1: Space Ambiance Noise (./sfx/space_bgm.mp3 — stays active whenever SFX is ON)
+        if (ambMuted) {
+          if (this.bgmEl) { try { this.bgmEl.pause(); } catch (e) {} }
+        } else if (this.bgmEl && !this.bgmFailed) {
+          const targetAmbVol = mode === 'playing' ? 0.24 : (mode === 'paused' ? 0.08 : 0.11);
+          this.bgmEl.volume += (targetAmbVol - this.bgmEl.volume) * 0.12;
+          if (this.bgmEl.paused && (mode === 'playing' || mode === 'dying' || mode === 'gameover') && !this._bgmPendingGesture) {
+            const p = this.bgmEl.play();
+            if (p && p.then) {
+              p.then(() => {
+                if ((this._desiredBgmMode === 'menu' || this.muted) && this.bgmEl) {
+                  try { this.bgmEl.pause(); this.bgmEl.currentTime = 0; } catch (e) {}
+                }
+              }).catch(() => { this._bgmPendingGesture = true; });
+            }
           }
-          const useExternalBgm = this.bgmEl && !this.bgmFailed;
-          const targetSynthVol = mode === 'playing' ? 0.34 : (mode === 'paused' ? 0.12 : 0.16);
-          if (useExternalBgm) {
-            const targetVol = mode === 'playing' ? 0.34 : (mode === 'paused' ? 0.12 : 0.16);
-            this.bgmEl.volume += (targetVol - this.bgmEl.volume) * 0.12;
-            if (this.bgmEl.paused && (mode === 'playing' || mode === 'dying' || mode === 'gameover') && !this._bgmPendingGesture) {
-              const p = this.bgmEl.play();
+        }
+
+        // Track 2: Combat Background Music (./sfx/combat_bgm.mp3, or procedural FreeSpace orchestral fallback if missing)
+        if (musicMuted) {
+          if (this.musicEl) { try { this.musicEl.pause(); } catch (e) {} }
+          this._tickSynthBgm(mode, false, 0);
+        } else {
+          const useExternalMusic = this.musicEl && !this.musicFailed;
+          const targetMusicVol = mode === 'playing' ? 0.22 : (mode === 'paused' ? 0.08 : 0.11);
+          if (useExternalMusic) {
+            this.musicEl.volume += (targetMusicVol - this.musicEl.volume) * 0.12;
+            if (this.musicEl.paused && (mode === 'playing' || mode === 'dying' || mode === 'gameover') && !this._bgmPendingGesture) {
+              const p = this.musicEl.play();
               if (p && p.then) {
                 p.then(() => {
-                  if (this._desiredBgmMode === 'menu' && this.bgmEl) {
-                    try { this.bgmEl.pause(); this.bgmEl.currentTime = 0; } catch (e) {}
+                  if ((this._desiredBgmMode === 'menu' || this.muted || this.bgmMuted) && this.musicEl) {
+                    try { this.musicEl.pause(); this.musicEl.currentTime = 0; } catch (e) {}
                   }
                 }).catch(() => { this._bgmPendingGesture = true; });
               }
             }
-            this._tickSynthBgm(mode, !this.bgmReady, targetSynthVol);
+            this._tickSynthBgm(mode, !this.musicReady, targetMusicVol);
           } else {
-            this._tickSynthBgm(mode, true, targetSynthVol);
+            this._tickSynthBgm(mode, true, targetMusicVol);
           }
         }
       }
