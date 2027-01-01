@@ -2228,8 +2228,8 @@
         this._ensureBgmElements();
 
         const keys = [
-          'laser', 'bullet', 'gun', 'missile',
-          'explosion', 'explosion_big', 'hit',
+          'laser', 'bullet', 'gun', 'missile', 'fury', 'bomb_launch',
+          'explosion', 'explosion_big', 'nuke_boom', 'hit', 'hit_hull', 'hit_hull2',
           'engine_loop', 'ab_loop', 'alien_loop', 'alien_loop2', 'powerup'
         ];
         const exts = ['mp3', 'ogg', 'wav'];
@@ -2759,8 +2759,9 @@
         osc.start(t);
         osc.stop(t + 0.09);
       }
-      playMissile() {
+      playMissile(wpnId) {
         if (this.muted || !this.ctx) return;
+        if (wpnId === 'fury' && this._playSample('fury', 0.58, 0.96 + Math.random() * 0.08, 0)) return;
         if (this._playSample('missile', 0.55, 0.95 + Math.random() * 0.1, 0)) return;
         const t = this.ctx.currentTime;
         // Whoosh noise
@@ -2822,6 +2823,7 @@
       }
       playBombLaunch() {
         if (this.muted || !this.ctx) return;
+        if (this._playSample('bomb_launch', 0.62, 0.96 + Math.random() * 0.08, 0)) return;
         this._playSample('missile', 0.45, 0.62 + Math.random() * 0.06, 0);
         const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
@@ -2852,12 +2854,13 @@
         this._satCurve = curve;
         return curve;
       }
-      playExplosion(big, panVal, distMult) {
+      playExplosion(big, panVal, distMult, isBomb) {
         if (this.muted || !this.ctx) return;
         const t = this.ctx.currentTime;
         const sr = this.ctx.sampleRate;
         const att = (typeof distMult === 'number' && isFinite(distMult)) ? Math.max(0.025, Math.min(1.0, distMult)) : 1.0;
         const expRate = (big ? 0.85 : 1.0) * (0.92 + Math.random() * 0.16);
+        if (isBomb && this._playSample('nuke_boom', 0.68 * att, 0.95 + Math.random() * 0.10, panVal)) return;
         if (big && this._playSample('explosion_big', 0.56 * att, expRate, panVal)) return;
         if (this._playSample('explosion', (big ? 0.54 : 0.44) * att, expRate, panVal)) return;
 
@@ -2902,10 +2905,19 @@
         osc.start(t);
         osc.stop(t + dur * 0.8);
       }
+      _playHullHitSample(vol, rate) {
+        const opts = [];
+        if (this.samples['hit_hull']) opts.push('hit_hull');
+        if (this.samples['hit_hull2']) opts.push('hit_hull2');
+        if (opts.length === 0) return false;
+        const pick = opts[Math.floor(Math.random() * opts.length)];
+        return this._playSample(pick, vol, rate, 0);
+      }
       playHit(isPlayer, kind = 'hull', streak = 0) {
         if (this.muted || !this.ctx) return;
         const t = this.ctx.currentTime;
         if (isPlayer) {
+          if (kind === 'hull' && this._playHullHitSample(0.54, 0.88 + Math.random() * 0.12)) return;
           if (this._playSample('hit', 0.52, 0.85 + Math.random() * 0.12, 0)) return;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -3019,6 +3031,7 @@
           chime.start(t);
           chime.stop(t + 0.21);
         } else {
+          if (this._playHullHitSample(0.42, (0.94 + Math.random() * 0.12) * (1 + climb * 0.22))) return;
           // Heavy metallic armor thud + crunch (unmistakably lower & punchier than shield ping)
           const thud = this.ctx.createOscillator();
           const thudFlt = this.ctx.createBiquadFilter();
@@ -7051,7 +7064,7 @@
         });
       }
       state.shake = Math.min(1.5, state.shake + 0.35);
-      sfx.playMissile();
+      sfx.playMissile(p.missileWeapon || 'fury');
     }
 
     const _bombCoreGeo = new THREE.OctahedronGeometry(1.15, 1);
@@ -7188,7 +7201,7 @@
       }
     }
 
-    function spawnExplosion(pos, big) {
+    function spawnExplosion(pos, big, isBomb) {
       const count = big ? 44 : 22;
       spawnSparkBurst(pos, 0xffaa33, count, big ? 120 : 75);
       spawnSparkBurst(pos, 0xff4422, Math.floor(count * 0.7), big ? 85 : 52);
@@ -7214,7 +7227,7 @@
       const expPan = dist < 12 ? 0 : Math.max(-1, Math.min(1, locExp.x / Math.max(28, dist * 0.65)));
       const refDist = big ? 130 : 95;
       const expAtt = Math.max(0.03, Math.min(1.0, refDist / (refDist + dist * (dist / 220 + 0.85))));
-      sfx.playExplosion(big, expPan, expAtt);
+      sfx.playExplosion(big, expPan, expAtt, !!isBomb);
     }
 
     // Pickups
@@ -7600,7 +7613,7 @@
 
       if (!justBrokeShield) {
         state.shake = Math.min(2.2, state.shake + 0.65);
-        sfx.playHit(true);
+        sfx.playHit(true, p.hull < prevHull ? 'hull' : 'shield');
       }
     }
 
@@ -9379,7 +9392,7 @@
             if (m.targetPart && !m.targetPart.destroyed && m.targetId === e.id && m.pos.distanceTo(m.targetPart.worldPos) < m.targetPart.radius + hitPad) {
               state.shotsHit++;
               damageCorvettePart(e, m.targetPart, m.targetPartIsSub, m.dmg, m.pos);
-              spawnExplosion(m.pos, !!m.isBomb);
+              spawnExplosion(m.pos, !!m.isBomb, !!m.isBomb);
               applyBombSplash(m.pos, e.id);
               exploded = true;
               break;
@@ -9415,7 +9428,7 @@
                 }
               }
               if (!splashedPart) damageEnemy(e, m.dmg, m.pos, m.shieldMult, m.hullMult);
-              spawnExplosion(m.pos, !!m.isBomb);
+              spawnExplosion(m.pos, !!m.isBomb, !!m.isBomb);
               applyBombSplash(m.pos, e.id);
               exploded = true;
               break;
@@ -9427,7 +9440,7 @@
               if (m.pos.distanceTo(ast.pos) < ast.radius + (m.isBomb ? 5.0 : 3.2)) {
                 state.shotsHit++;
                 damageAsteroid(ast, m.dmg, m.pos, true);
-                spawnExplosion(m.pos, !!m.isBomb);
+                spawnExplosion(m.pos, !!m.isBomb, !!m.isBomb);
                 applyBombSplash(m.pos, null);
                 exploded = true;
                 break;
