@@ -1010,12 +1010,20 @@
               <span id="timer-label">00:00</span>
             </div>
             <div class="weapon-line" id="primary-weapon-line">
-              <span>&gt; AVENGER TWIN</span>
-              <span id="primary-status">RDY</span>
+              <span id="primary-weapon-name">[L·HOLD] AVENGER TWIN</span>
+              <span id="primary-status">100%</span>
+            </div>
+            <div class="weapon-line" id="primary2-weapon-line">
+              <span>[R·HOLD] PROMETHEUS HVY</span>
+              <span id="primary2-status">RDY</span>
             </div>
             <div class="weapon-line" id="missile-weapon-line">
-              <span>&gt; FURY HOMING</span>
+              <span>[L·TAP] FURY HOMING</span>
               <span id="missile-count">24</span>
+            </div>
+            <div class="weapon-line" id="bomb-weapon-line">
+              <span>[R·TAP] CYCLOPS BOMB</span>
+              <span id="bomb-count">8</span>
             </div>
             <div class="stats-strip">
               <span>KILLS: <strong id="kills-val">0</strong></span>
@@ -1124,8 +1132,8 @@
         </div>
         <div class="controls-grid">
           <div class="ctrl-item"><span>FPS 瞄準轉向</span><span class="ctrl-key">滑鼠移動</span></div>
-          <div class="ctrl-item"><span>主砲連射 / 導彈發射</span><span class="ctrl-key">左鍵按實 / 單擊</span></div>
-          <div class="ctrl-item"><span>光學放大瞄準</span><span class="ctrl-key">按實滑鼠右鍵</span></div>
+          <div class="ctrl-item"><span>主武1連射 / 追蹤導彈</span><span class="ctrl-key">左鍵按實 / 單擊</span></div>
+          <div class="ctrl-item"><span>主武2重砲 / 反艦重彈</span><span class="ctrl-key">右鍵按實 / 單擊</span></div>
           <div class="ctrl-item"><span>衝刺 / 減速（放開均速）</span><span class="ctrl-key">W / S</span></div>
           <div class="ctrl-item"><span>左右高速側移</span><span class="ctrl-key">A / D</span></div>
           <div class="ctrl-item"><span>機身側滾（Banking）</span><span class="ctrl-key">Q / E</span></div>
@@ -1286,7 +1294,7 @@
           try {
             const titleBgm = new Audio('./sfx/opening.mp3');
             titleBgm.loop = true;
-            titleBgm.volume = 0.42;
+            titleBgm.volume = 0.30;
             titleBgm.preload = 'auto';
             titleBgm.addEventListener('canplay', () => { this.titleBgmReady = true; this.titleBgmFailed = false; });
             titleBgm.addEventListener('error', () => { this.titleBgmFailed = true; });
@@ -2165,6 +2173,65 @@
         filter.connect(gain);
         gain.connect(this.ctx.destination);
         src.start(t);
+      }
+      playHeavyCannon(isOverdrive) {
+        if (this.muted || !this.ctx) return;
+        const rate = (isOverdrive ? 0.80 : 0.72) * (0.95 + Math.random() * 0.1);
+        if (this._playSample('laser', 0.50, rate, 0)) {
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(165, t);
+          osc.frequency.exponentialRampToValueAtTime(48, t + 0.14);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+          return;
+        }
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const sub = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(isOverdrive ? 440 : 360, t);
+        osc.frequency.exponentialRampToValueAtTime(75, t + 0.15);
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(150, t);
+        sub.frequency.exponentialRampToValueAtTime(44, t + 0.16);
+        gain.gain.setValueAtTime(0.15, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+        osc.connect(gain);
+        sub.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        sub.start(t);
+        osc.stop(t + 0.18);
+        sub.stop(t + 0.18);
+      }
+      playBombLaunch() {
+        if (this.muted || !this.ctx) return;
+        this._playSample('missile', 0.45, 0.62 + Math.random() * 0.06, 0);
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(185, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.36);
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(520, t);
+        flt.frequency.exponentialRampToValueAtTime(140, t + 0.36);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        osc.connect(flt);
+        flt.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.40);
       }
       _getSatCurve() {
         if (this._satCurve) return this._satCurve;
@@ -3153,8 +3220,12 @@
         abSparkAcc: 0,
         missiles: 24,
         maxMissiles: 36,
+        bombs: 8,
+        maxBombs: 12,
         fireCooldown: 0,
+        fire2Cooldown: 0,
         missileCooldown: 0,
+        bombCooldown: 0,
         overdriveTimer: 0,
         shieldFlash: 0,
         bankVisual: 0,
@@ -3209,6 +3280,7 @@
       everLocked: false,
       lockBlocked: false,
       firing: false,
+      firing2: false,
       lmbDown: false,
       lmbDownTime: 0,
       rmbDown: false,
@@ -3277,6 +3349,8 @@
       pointer.smoothDy = 0;
       pointer.lastX = null;
       pointer.lastY = null;
+      pointer.firing = false;
+      pointer.firing2 = false;
       pointer.lmbDown = false;
       pointer.rmbDown = false;
       pointer.zoomActive = false;
@@ -3347,6 +3421,7 @@
       pointer.normX = 0;
       pointer.normY = 0;
       pointer.firing = false;
+      pointer.firing2 = false;
     });
 
     document.addEventListener('mouseenter', () => {
@@ -3370,7 +3445,7 @@
         e.preventDefault();
         pointer.rmbDown = true;
         pointer.rmbDownTime = performance.now();
-        pointer.zoomActive = true;
+        pointer.firing2 = false;
       }
     });
 
@@ -3391,13 +3466,20 @@
         }
       }
       if (e.button === 2 && pointer.rmbDown) {
+        const heldMs = performance.now() - pointer.rmbDownTime;
+        const wasFiring2 = pointer.firing2;
         pointer.rmbDown = false;
+        pointer.firing2 = false;
         pointer.zoomActive = false;
+        if (state.mode === 'playing' && !wasFiring2 && heldMs < 200) {
+          fireBomb();
+        }
       }
     });
 
     window.addEventListener('blur', () => {
       pointer.firing = false;
+      pointer.firing2 = false;
       pointer.lmbDown = false;
       pointer.rmbDown = false;
       pointer.zoomActive = false;
@@ -3658,25 +3740,29 @@
         pool: [
           {
             id: 'msl_dmg',
-            label: 'MSL DMG+',
-            detail: (mult) => `Missile Damage +${Math.round(12 * mult)}% & +${Math.round(3 * mult)} Ammo`,
-            banner: (mk) => `MISSILE WARHEAD ${mk} — +DMG & RESUPPLY!`,
+            label: 'ORD DMG+',
+            detail: (mult) => `Missile & Bomb DMG +${Math.round(12 * mult)}%, +${Math.round(3 * mult)} MSL & +${Math.max(1, Math.round(1 * mult))} BMB`,
+            banner: (mk) => `ORDNANCE WARHEAD ${mk} — +DMG & RESUPPLY!`,
             apply: (p, mult, rank) => {
               p.missileDmgMult = Math.min(2.4 + rank * 0.25, p.missileDmgMult * (1 + 0.12 * mult));
               p.missiles = Math.min(p.maxMissiles, p.missiles + Math.round(3 * mult));
+              p.bombs = Math.min(p.maxBombs, p.bombs + Math.max(1, Math.round(1 * mult)));
             }
           },
           {
             id: 'msl_cap',
-            label: 'MSL CAP+',
+            label: 'ORD CAP+',
             detail: (mult, rank) => {
               const salvoTxt = rank >= 1 ? ' & +1 Salvo' : '';
-              return `Missile Cap +${Math.round(5 * mult)}, +${Math.round(6 * mult)} Ammo${salvoTxt}`;
+              return `Missile Cap +${Math.round(5 * mult)}, Bomb Cap +${Math.max(2, Math.round(2 * mult))}${salvoTxt}`;
             },
-            banner: (mk) => `MISSILE BAY ${mk} — CAPACITY UP!`,
+            banner: (mk) => `ORDNANCE BAY ${mk} — CAPACITY UP!`,
             apply: (p, mult, rank) => {
               p.maxMissiles = Math.min(60 + rank * 8, p.maxMissiles + Math.round(5 * mult));
               p.missiles = Math.min(p.maxMissiles, p.missiles + Math.round(6 * mult));
+              const bAdd = Math.max(2, Math.round(2 * mult));
+              p.maxBombs = Math.min(24 + rank * 4, p.maxBombs + bAdd);
+              p.bombs = Math.min(p.maxBombs, p.bombs + bAdd);
               if (rank >= 1) {
                 p.missileSalvo = Math.min(3, p.missileSalvo + 1);
               }
@@ -3684,11 +3770,12 @@
           },
           {
             id: 'msl_refill',
-            label: 'MSL REFILL',
-            detail: (mult, rank, p) => `Full Missile Resupply (${p.missiles}/${p.maxMissiles} → ${p.maxMissiles})`,
-            banner: (mk) => `MISSILE BAY ${mk} — 100% REFILLED!`,
+            label: 'ORD REFILL',
+            detail: (mult, rank, p) => `100% Missile & Bomb Resupply (${p.missiles}/${p.maxMissiles} MSL · ${p.bombs}/${p.maxBombs} BMB)`,
+            banner: (mk) => `ORDNANCE BAY ${mk} — MISSILES & BOMBS 100% REFILLED!`,
             apply: (p) => {
               p.missiles = p.maxMissiles;
+              p.bombs = p.maxBombs;
             }
           }
         ]
@@ -3788,9 +3875,9 @@
         let pool = tier.pool;
         // Slot 3 (Missile): hide MSL REFILL when already full; boost its chance when low on missiles!
         if (idx === 2) {
-          if (state.player.missiles >= state.player.maxMissiles) {
+          if (state.player.missiles >= state.player.maxMissiles && state.player.bombs >= state.player.maxBombs) {
             pool = pool.filter((item) => item.id !== 'msl_refill');
-          } else if (state.player.missiles <= state.player.maxMissiles * 0.45 && Math.random() < 0.55) {
+          } else if ((state.player.missiles <= state.player.maxMissiles * 0.45 || state.player.bombs <= state.player.maxBombs * 0.35) && Math.random() < 0.55) {
             const ref = pool.find((item) => item.id === 'msl_refill');
             if (ref) return { perk: ref, rank };
           }
@@ -3844,19 +3931,89 @@
 
     function spawnOptionDrone(slotIndex) {
       const grp = new THREE.Group();
-      const coreMat = new THREE.MeshBasicMaterial({ color: 0x3ee8ff, wireframe: false });
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), coreMat);
-      const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd24d, blending: THREE.AdditiveBlending });
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.14, 6, 16), ringMat);
-      grp.add(core);
-      grp.add(ring);
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0xc9d3df, roughness: 0.38, metalness: 0.58, flatShading: true });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x262e38, roughness: 0.52, metalness: 0.65, flatShading: true });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x4c6b8a, roughness: 0.42, metalness: 0.55, flatShading: true });
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x3ee8ff });
+
+      // Sleek angular stealth UCAV fuselage (matching player titanium starfighter aesthetic)
+      const bodyGeo = new THREE.ConeGeometry(0.58, 3.3, 4);
+      bodyGeo.rotateX(-Math.PI / 2);
+      bodyGeo.rotateZ(Math.PI / 4);
+      const body = new THREE.Mesh(bodyGeo, hullMat);
+      body.scale.set(1.15, 0.48, 1.0);
+      grp.add(body);
+
+      // Aft engine spine & twin dark nacelles
+      const aft = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.34, 1.15), darkMat);
+      aft.position.set(0, 0, 0.95);
+      grp.add(aft);
+
+      // Swept stealth delta wings (left & right)
+      const wingShape = new THREE.Shape();
+      wingShape.moveTo(0.35, -0.35);
+      wingShape.lineTo(2.15, 0.95);
+      wingShape.lineTo(1.95, 1.38);
+      wingShape.lineTo(0.35, 1.05);
+      wingShape.closePath();
+      const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.12, bevelEnabled: false });
+      wingGeo.rotateX(Math.PI / 2);
+      wingGeo.translate(0, 0.06, 0);
+
+      const wingR = new THREE.Mesh(wingGeo, hullMat);
+      grp.add(wingR);
+      const wingL = new THREE.Mesh(wingGeo, hullMat);
+      wingL.scale.x = -1;
+      grp.add(wingL);
+
+      // Steel-blue accent wing stripes + outward-canted twin V-tail fins
+      [-1, 1].forEach((s) => {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.14, 0.32), trimMat);
+        stripe.position.set(s * 1.15, 0.02, 0.65);
+        stripe.rotation.y = -s * 0.48;
+        grp.add(stripe);
+
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.62, 0.82), trimMat);
+        fin.position.set(s * 0.68, 0.28, 1.05);
+        fin.rotation.z = -s * 0.42;
+        grp.add(fin);
+      });
+
+      // Glowing AI optical sensor visor on nose (reflects drone HP: cyan -> amber -> red)
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.48), coreMat);
+      eye.position.set(0, 0.14, -0.58);
+      grp.add(eye);
+
+      // Twin mini ion thruster flames
+      const flames = [];
+      const flGeo = new THREE.ConeGeometry(0.18, 1.15, 6);
+      flGeo.rotateX(Math.PI / 2);
+      [-0.32, 0.32].forEach((tx) => {
+        const flMat = new THREE.MeshBasicMaterial({ color: 0x44e6ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+        const fl = new THREE.Mesh(flGeo, flMat);
+        fl.position.set(tx, 0, 1.95);
+        grp.add(fl);
+        flames.push(fl);
+      });
+
+      // Synchronized laser beam flash mesh (extends along -Z from nose when firing with player!)
+      const beamGeo = new THREE.CylinderGeometry(0.09, 0.13, 1.0, 6);
+      beamGeo.rotateX(Math.PI / 2);
+      beamGeo.translate(0, 0, -0.5);
+      const beamMat = new THREE.MeshBasicMaterial({ color: 0x44ffee, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+      const beamMesh = new THREE.Mesh(beamGeo, beamMat);
+      beamMesh.position.set(0, -0.05, -1.65);
+      grp.add(beamMesh);
+
       grp.position.copy(state.player.pos);
       scene.add(grp);
       const maxHp = state.player.droneMaxHp || 35;
       state.optionDrones.push({
         mesh: grp,
         coreMat,
-        ring,
+        flames,
+        beamMesh,
+        beamTimer: 0,
         slotIndex,
         hp: maxHp,
         maxHp,
@@ -3917,6 +4074,9 @@
         state.mode = 'paused';
       if (hudUiEl) { hudUiEl.style.transform = ''; hudUiEl.classList.remove('hud-critical', 'hud-glitch-burst', 'hud-glitch-burst-alt'); }
         pointer.firing = false;
+        pointer.firing2 = false;
+        pointer.lmbDown = false;
+        pointer.rmbDown = false;
         pointer.dx = 0;
         pointer.dy = 0;
         releaseFpsLock();
@@ -4227,6 +4387,7 @@
       p.maxHull = 100;
       p.maxShield = 100;
       p.maxMissiles = 36;
+      p.maxBombs = 12;
       p.hull = p.maxHull;
       p.shield = p.maxShield;
       rollGradiusSlots(0);
@@ -4241,8 +4402,11 @@
       p.abOverheated = false;
       p.abSparkAcc = 0;
       p.missiles = 24;
+      p.bombs = 8;
       p.fireCooldown = 0;
+      p.fire2Cooldown = 0;
       p.missileCooldown = 0;
+      p.bombCooldown = 0;
       p.overdriveTimer = 0;
       p.shieldFlash = 0;
       p.bankVisual = 0;
@@ -4399,6 +4563,10 @@
     const gatlingMat = new THREE.MeshBasicMaterial({ color: 0xffd24d, blending: THREE.AdditiveBlending });
     const railMat = new THREE.MeshBasicMaterial({ color: 0xd88cff, blending: THREE.AdditiveBlending });
     const scatterMat = new THREE.MeshBasicMaterial({ color: 0x44ffbb, blending: THREE.AdditiveBlending });
+    const heavyCannonGeo = new THREE.CylinderGeometry(0.28, 0.28, 9.6, 6);
+    heavyCannonGeo.rotateX(Math.PI / 2);
+    const heavyCannonMat = new THREE.MeshBasicMaterial({ color: 0xff8c2b, blending: THREE.AdditiveBlending });
+    const heavyCannonOdMat = new THREE.MeshBasicMaterial({ color: 0xffe04a, blending: THREE.AdditiveBlending });
     const enemyLaserGeo = new THREE.CylinderGeometry(0.30, 0.30, 11.5, 6);
     enemyLaserGeo.rotateX(Math.PI / 2);
     const enemyLaserMat = new THREE.MeshBasicMaterial({ color: 0xff3b2f, blending: THREE.AdditiveBlending });
@@ -4559,16 +4727,19 @@
         state.shotsFired++;
       });
 
-      // Gradius Option Drones fire synchronized support bolts matching your active weapon (with natural spread)
-      for (const od of state.optionDrones) {
-        const droneDir = aimDir.clone();
-        const dAng = Math.random() * Math.PI * 2;
-        const dRad = Math.sqrt(Math.random()) * baseSpread * 1.1;
-        droneDir.addScaledVector(right, Math.cos(dAng) * dRad);
-        droneDir.addScaledVector(up, Math.sin(dAng) * dRad);
-        droneDir.normalize();
-        const mesh = new THREE.Mesh(boltGeo, boltMat);
-        const spawnPos = od.pos.clone().addScaledVector(forward, 1.8);
+      // Unmanned Wingman Drones fire a crisp synchronized laser converging onto the player's crosshair target!
+      if (state.optionDrones.length > 0) {
+        const convergePoint = p.pos.clone().addScaledVector(aimDir, convDist);
+        const droneBeamColor = isRail ? 0xe8f8ff : (isPlasma || isOverdrive || p.plasmaBolts ? 0x3ee8ff : (isGatling ? 0xffdd55 : 0x44ff88));
+        if (!window._droneBoltGeo) {
+          window._droneBoltGeo = new THREE.CylinderGeometry(0.16, 0.16, 13.5, 5);
+          window._droneBoltGeo.rotateX(Math.PI / 2);
+        }
+        const droneBoltMat = new THREE.MeshBasicMaterial({ color: droneBeamColor, blending: THREE.AdditiveBlending });
+        for (const od of state.optionDrones) {
+        const spawnPos = od.pos.clone().addScaledVector(forward, 1.9);
+        const droneDir = convergePoint.clone().sub(spawnPos).normalize();
+        const mesh = new THREE.Mesh(window._droneBoltGeo, droneBoltMat);
         mesh.position.copy(spawnPos);
         mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), droneDir);
         scene.add(mesh);
@@ -4576,12 +4747,24 @@
           fromPlayer: true,
           mesh,
           pos: spawnPos,
-          vel: droneDir.multiplyScalar(laserSpeed).addScaledVector(p.vel, 0.25),
-          dmg: boltDmg * 0.35,
+          vel: droneDir.clone().multiplyScalar(laserSpeed).addScaledVector(p.vel, 0.25),
+          dmg: boltDmg * 0.45,
           traveled: 0,
           maxRange,
           life: 3.0
         });
+        // Crisp synchronized laser beam streak from the drone nose toward target
+        if (od.beamMesh) {
+          od.beamTimer = 0.095;
+          od.beamMesh.material.color.setHex(droneBeamColor);
+          od.beamMesh.material.opacity = 0.92;
+          const beamLen = Math.min(260, Math.max(45, spawnPos.distanceTo(convergePoint) * 0.55));
+          od.beamMesh.scale.set(1, 1, beamLen);
+          const invQ = od.mesh.quaternion.clone().invert();
+          const localDir = droneDir.clone().applyQuaternion(invQ).normalize();
+          od.beamMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), localDir);
+        }
+        }
       }
 
       // Ship-only mechanical breech recoil (camera/screen stays steady!) + wingtip muzzle flash
@@ -4597,6 +4780,136 @@
       } else {
         sfx.playLaser(isOverdrive || isRail || isPlasma);
       }
+    }
+
+    // Primary Bank 2 (RMB Hold): PROMETHEUS HVY — Twin Heavy Anti-Ship Plasma-Disruptor Cannon
+    function fireSecondaryGun() {
+      const p = state.player;
+      if (p.weaponOverheated) return;
+      const isOverdrive = p.overdriveTimer > 0;
+
+      const baseInterval = isOverdrive ? 0.20 : 0.31;
+      const shotInterval = Math.max(0.14, baseInterval / p.fireRateMult);
+      const heatRate = isOverdrive ? (100 / 13.5) : (100 / 8.5);
+      const cost = heatRate * shotInterval;
+      if (p.weaponEnergy <= 0) {
+        triggerWeaponOverheat();
+        return;
+      }
+      p.weaponEnergy = Math.max(0, p.weaponEnergy - cost);
+      p.timeSinceLastShot = 0;
+      p.fire2Cooldown = shotInterval;
+      if (p.weaponEnergy <= 0) {
+        triggerWeaponOverheat();
+      }
+
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quat).normalize();
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(p.quat).normalize();
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.quat).normalize();
+
+      const laserSpeed = 680;
+      const maxRange = 540;
+
+      const tgt = getLockedTarget();
+      const convDist = tgt ? Math.max(60, getTargetAimPos(tgt).distanceTo(camera.position)) : 440;
+      const camAimQ = state.camMode === '3rd' ? camQuatSmooth.clone().multiply(camPitchTilt) : p.quat.clone();
+      const camAimFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camAimQ).normalize();
+      const crosshairWorldPt = camera.position.clone().addScaledVector(camAimFwd, convDist);
+      const crosshairDir = crosshairWorldPt.sub(p.pos).normalize();
+      let aimDir = (forward.dot(crosshairDir) > 0.85) ? crosshairDir : forward.clone().normalize();
+      if (tgt) {
+        const tgtAimPos = getTargetAimPos(tgt);
+        const dist = tgtAimPos.distanceTo(p.pos);
+        const closeFactor = Math.max(0, 1 - dist / (maxRange * 0.65));
+        if (closeFactor > 0.02) {
+          const leadPos = computeLeadPoint(p, tgtAimPos, tgt.vel, laserSpeed);
+          const toLead = leadPos.sub(p.pos).normalize();
+          if (toLead.dot(aimDir) > 0.986) {
+            aimDir.lerp(toLead, 0.28 * closeFactor).normalize();
+          }
+        }
+      }
+
+      const offsets = isOverdrive ? [-2.6, -1.1, 1.1, 2.6] : [-2.2, 2.2];
+      const boltMat = isOverdrive ? heavyCannonOdMat : heavyCannonMat;
+      const boltDmg = (isOverdrive ? 38 : 34) * p.laserDmgMult * (0.85 + p.gse.g * 0.06);
+      const baseSpread = 0.018;
+
+      offsets.forEach((ox) => {
+        const shotDir = aimDir.clone();
+        const randAng = Math.random() * Math.PI * 2;
+        const randRad = Math.sqrt(Math.random()) * baseSpread;
+        shotDir.addScaledVector(right, Math.cos(randAng) * randRad);
+        shotDir.addScaledVector(up, Math.sin(randAng) * randRad);
+        shotDir.normalize();
+
+        const mesh = new THREE.Mesh(heavyCannonGeo, boltMat);
+        const spawnPos = p.pos.clone()
+          .addScaledVector(right, ox)
+          .addScaledVector(up, -0.35)
+          .addScaledVector(forward, 3.6);
+        mesh.position.copy(spawnPos);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), shotDir);
+        scene.add(mesh);
+
+        state.lasers.push({
+          fromPlayer: true,
+          mesh,
+          pos: spawnPos,
+          vel: shotDir.clone().multiplyScalar(laserSpeed).addScaledVector(p.vel, 0.25),
+          dmg: boltDmg,
+          traveled: 0,
+          maxRange,
+          life: 3.2
+        });
+        state.shotsFired++;
+      });
+
+      // Drones also sync-fire amber-gold beams if Primary 1 isn't already firing simultaneously
+      if (state.optionDrones.length > 0 && !pointer.firing) {
+        const convergePoint = p.pos.clone().addScaledVector(aimDir, convDist);
+        const droneBeamColor = isOverdrive ? 0xffe04a : 0xff9a33;
+        if (!window._droneBoltGeo) {
+          window._droneBoltGeo = new THREE.CylinderGeometry(0.16, 0.16, 13.5, 5);
+          window._droneBoltGeo.rotateX(Math.PI / 2);
+        }
+        const droneBoltMat = new THREE.MeshBasicMaterial({ color: droneBeamColor, blending: THREE.AdditiveBlending });
+        for (const od of state.optionDrones) {
+          const spawnPos = od.pos.clone().addScaledVector(forward, 1.9);
+          const droneDir = convergePoint.clone().sub(spawnPos).normalize();
+          const mesh = new THREE.Mesh(window._droneBoltGeo, droneBoltMat);
+          mesh.position.copy(spawnPos);
+          mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), droneDir);
+          scene.add(mesh);
+          state.lasers.push({
+            fromPlayer: true,
+            mesh,
+            pos: spawnPos,
+            vel: droneDir.clone().multiplyScalar(laserSpeed).addScaledVector(p.vel, 0.25),
+            dmg: boltDmg * 0.40,
+            traveled: 0,
+            maxRange,
+            life: 3.2
+          });
+          if (od.beamMesh) {
+            od.beamTimer = 0.11;
+            od.beamMesh.material.color.setHex(droneBeamColor);
+            od.beamMesh.material.opacity = 0.92;
+            const beamLen = Math.min(260, Math.max(45, spawnPos.distanceTo(convergePoint) * 0.55));
+            od.beamMesh.scale.set(1, 1, beamLen);
+            const invQ = od.mesh.quaternion.clone().invert();
+            const localDir = droneDir.clone().applyQuaternion(invQ).normalize();
+            od.beamMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), localDir);
+          }
+        }
+      }
+
+      // Heavier breech recoil & vivid amber-orange muzzle illumination
+      p.recoilOffset = Math.min(1.25, p.recoilOffset + 0.45);
+      p.recoilVel = Math.min(18, p.recoilVel + 7.2);
+      p.muzzleFlash = 0.075;
+      p.muzzleColor = isOverdrive ? 0xffe04a : 0xff8c2b;
+      sfx.playHeavyCannon(isOverdrive);
     }
 
     function fireEnemyLaser(enemy, aimDir, originPos) {
@@ -4758,6 +5071,83 @@
       }
       state.shake = Math.min(1.5, state.shake + 0.35);
       sfx.playMissile();
+    }
+
+    const _bombCoreGeo = new THREE.OctahedronGeometry(1.15, 1);
+    const _bombShellGeo = new THREE.CylinderGeometry(0.95, 1.05, 3.6, 8);
+    _bombShellGeo.rotateX(Math.PI / 2);
+    const _bombFinGeo = new THREE.BoxGeometry(2.8, 0.16, 1.3);
+    const _bombFinVGeo = new THREE.BoxGeometry(0.16, 2.8, 1.3);
+    const _bombPlumeGeo = new THREE.ConeGeometry(0.85, 3.8, 7);
+    _bombPlumeGeo.rotateX(Math.PI / 2);
+    const _bombMats = {
+      shell: new THREE.MeshStandardMaterial({ color: 0x3b4858, roughness: 0.38, metalness: 0.72 }),
+      core: new THREE.MeshBasicMaterial({ color: 0x55f0ff, blending: THREE.AdditiveBlending }),
+      fin: new THREE.MeshStandardMaterial({ color: 0xff9922, emissive: 0x552200, roughness: 0.35 }),
+      flame: new THREE.MeshBasicMaterial({ color: 0x66f5ff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending })
+    };
+
+    function buildBombMesh() {
+      const group = new THREE.Group();
+      const shell = new THREE.Mesh(_bombShellGeo, _bombMats.shell);
+      group.add(shell);
+      const core = new THREE.Mesh(_bombCoreGeo, _bombMats.core);
+      core.position.z = -1.75;
+      group.add(core);
+      const finH = new THREE.Mesh(_bombFinGeo, _bombMats.fin);
+      finH.position.z = 1.25;
+      group.add(finH);
+      const finV = new THREE.Mesh(_bombFinVGeo, _bombMats.fin);
+      finV.position.z = 1.25;
+      group.add(finV);
+      const plume = new THREE.Mesh(_bombPlumeGeo, _bombMats.flame);
+      plume.position.z = 3.5;
+      group.add(plume);
+      return group;
+    }
+
+    // Secondary Bank 2 (RMB Tap): CYCLOPS BOMB — Heavy Anti-Capital Plasma Bomb with 75m AoE Blast
+    function fireBomb() {
+      const p = state.player;
+      if (p.bombs <= 0 || p.bombCooldown > 0) return;
+      p.bombs -= 1;
+      p.bombCooldown = 1.05;
+
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(p.quat).normalize();
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.quat).normalize();
+      const tgt = state.lockProgress >= 0.65 ? getLockedTarget() : null;
+      const subLock = tgt ? getLockedSubPart(tgt) : null;
+
+      const spawnPos = p.pos.clone()
+        .addScaledVector(up, -1.6)
+        .addScaledVector(forward, 4.2);
+
+      const mesh = buildBombMesh();
+      mesh.position.copy(spawnPos);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), forward);
+      scene.add(mesh);
+
+      state.missiles.push({
+        fromPlayer: true,
+        isBomb: true,
+        mesh,
+        pos: spawnPos,
+        dir: forward.clone(),
+        speed: 115,
+        maxSpeed: 165,
+        turnRate: 3.2,
+        splashRadius: 75,
+        targetId: tgt ? tgt.id : null,
+        targetPart: subLock ? subLock.part : null,
+        targetPartIsSub: subLock ? subLock.isSubsystem : false,
+        dmg: Math.round(260 * p.missileDmgMult),
+        traveled: 0,
+        maxRange: 820,
+        life: 7.5,
+        trailAcc: 0
+      });
+      state.shake = Math.min(1.8, state.shake + 0.55);
+      sfx.playBombLaunch();
     }
 
     // Particles & Explosions
@@ -5124,6 +5514,7 @@
     function triggerGameOver() {
       state.mode = 'dying';
       pointer.firing = false;
+      pointer.firing2 = false;
       pointer.lmbDown = false;
       pointer.rmbDown = false;
       pointer.zoomActive = false;
@@ -5315,7 +5706,9 @@
       }
       if (p.overdriveTimer > 0) p.overdriveTimer -= dt;
       if (p.fireCooldown > 0) p.fireCooldown -= dt;
+      if (p.fire2Cooldown > 0) p.fire2Cooldown -= dt;
       if (p.missileCooldown > 0) p.missileCooldown -= dt;
+      if (p.bombCooldown > 0) p.bombCooldown -= dt;
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 3.1);
 
       // Minimalist W/S Speed Control: W = Boost (uses energy), S = Brake down to 0, neither = steady cruise!
@@ -5343,7 +5736,7 @@
       if (holdS && p.speed < 0.4) p.speed = 0;
 
       // Weapon heat & energy recovery: drains while firing (10s continuous -> OVERHEAT); recovers ONLY when you stop firing!
-      const wantsFire = pointer.firing;
+      const wantsFire = pointer.firing || pointer.firing2;
       p.timeSinceLastShot += dt;
       if (wantsFire && !p.weaponOverheated) {
         p.fireHoldTime += dt;
@@ -5388,9 +5781,13 @@
         p.hull = Math.min(p.maxHull, p.hull + p.hullRegenRate * dt);
       }
 
-      // LMB Hold (>= 165ms) -> Primary Guns; Quick Tap LMB -> Launch Missile on mouseup
+      // LMB Hold (>= 165ms) -> Primary Gun 1; Quick Tap LMB -> Fury Homing Missile on mouseup
       if (pointer.lmbDown && !pointer.firing && (performance.now() - pointer.lmbDownTime) >= 165) {
         pointer.firing = true;
+      }
+      // RMB Hold (>= 165ms) -> Primary Gun 2 (Heavy Cannon); Quick Tap RMB -> Cyclops Bomb on mouseup
+      if (pointer.rmbDown && !pointer.firing2 && (performance.now() - pointer.rmbDownTime) >= 165) {
+        pointer.firing2 = true;
       }
 
       // Silky-smooth FPS Mouse-Look: lower base sensitivity + micro-smoothing eliminates polling jitter ("chok")
@@ -5440,7 +5837,7 @@
 
       // Optical Zoom Aim-Assist: pulls the EXACT screen center crosshair onto the smoothed Lead Indicator pip (using unshaken ideal camera position to eliminate oscillation!)
       pointer.zoomAssistActive = false;
-      if (pointer.zoomActive) {
+      if (false && pointer.zoomActive) {
         const tgt = getLockedTarget();
         if (tgt) {
           const zAimPos = getTargetAimPos(tgt);
@@ -5503,9 +5900,48 @@
       p.vel.copy(forward).multiplyScalar(p.speed).addScaledVector(right, p.strafeVel);
       p.pos.addScaledVector(p.vel, dt);
 
-      // Keep arena softly bounded so player never drifts infinitely from landmarks
-      if (p.pos.length() > 1600) {
-        p.pos.multiplyScalar(1600 / p.pos.length());
+      // Seamless Floating Origin: true endless space with ZERO invisible walls!
+      // When player travels >2000m from origin, silently shift the entire world back by p.pos so precision stays crisp.
+      if (p.pos.lengthSq() > 4000000) {
+        const shift = p.pos.clone();
+        p.pos.set(0, 0, 0);
+        camera.position.sub(shift);
+        for (const e of state.enemies) {
+          e.pos.sub(shift);
+          e.mesh.root.position.sub(shift);
+        }
+        for (const a of state.asteroids) {
+          a.pos.sub(shift);
+          a.mesh.position.sub(shift);
+        }
+        for (const l of state.lasers) {
+          l.pos.sub(shift);
+          l.mesh.position.sub(shift);
+        }
+        for (const m of state.missiles) {
+          m.pos.sub(shift);
+          m.mesh.position.sub(shift);
+        }
+        for (const pt of state.particles) {
+          pt.mesh.position.sub(shift);
+        }
+        for (const sw of state.shockwaves) {
+          sw.mesh.position.sub(shift);
+        }
+        for (const d of state.debris) {
+          d.mesh.position.sub(shift);
+        }
+        for (const jp of state.jumpPortals) {
+          jp.group.position.sub(shift);
+        }
+        for (const od of state.optionDrones) {
+          od.pos.sub(shift);
+          od.mesh.position.sub(shift);
+        }
+        for (const pk of state.pickups) {
+          pk.pos.sub(shift);
+          pk.mesh.position.sub(shift);
+        }
       }
 
       // Visual fighter body uses its actual lagging orientation (p.quat) + banking proportional to turn lag & strafe
@@ -5559,24 +5995,39 @@
         if (playerModel.muzzleLight && playerModel.muzzleLight.intensity > 0) playerModel.muzzleLight.intensity = 0;
       }
 
-      // Update Gradius Option Drones smoothly flanking wingtips (up to 4 drones with HP indicator)
+      // Update Unmanned Fighter Wingman Drones in wide, sightline-clear formation (never blocking crosshair!)
       const droneFormations = [
-        { x: -7.2, y: 0.6, z: -1.4 },
-        { x:  7.2, y: 0.6, z: -1.4 },
-        { x:  0.0, y: 4.4, z: -2.4 }
+        { x: -9.0, y: -1.1, z: -1.8 },
+        { x:  9.0, y: -1.1, z: -1.8 },
+        { x:  0.0, y: -3.9, z: -2.4 }
       ];
+      const droneSpdRatio = Math.max(0.25, p.speed / p.cruiseSpeed);
       state.optionDrones.forEach((od, idx) => {
         const f = droneFormations[idx % droneFormations.length];
-        const hoverY = Math.sin(state.elapsed * 4.5 + idx * 1.7) * 0.65;
+        const hoverY = Math.sin(state.elapsed * 3.8 + idx * 1.9) * 0.24;
         const targetPos = tmpV1.copy(p.pos)
           .addScaledVector(right, f.x)
           .addScaledVector(up, f.y + hoverY)
           .addScaledVector(forward, f.z);
-        od.pos.lerp(targetPos, Math.min(1, dt * 8.5));
-        od.mesh.position.copy(od.pos).addScaledVector(forward, -p.recoilOffset * 0.45);
+        od.pos.lerp(targetPos, Math.min(1, dt * 9.0));
+        od.mesh.position.copy(od.pos).addScaledVector(forward, -p.recoilOffset * 0.35);
         od.mesh.quaternion.copy(p.quat);
-        od.ring.rotation.y += dt * 4.2;
-        od.ring.rotation.x += dt * 2.1;
+        od.mesh.rotateZ(p.bankVisual * 0.9);
+        if (od.flames) {
+          const fLen = (p.boosting ? 1.85 : 0.75 * droneSpdRatio) * (0.85 + Math.random() * 0.3);
+          od.flames.forEach((fl) => {
+            fl.scale.set(p.boosting ? 1.25 : 0.9, fLen, p.boosting ? 1.25 : 0.9);
+            fl.material.color.setHex(p.boosting ? 0xff8833 : 0x44e6ff);
+          });
+        }
+        if (od.beamMesh) {
+          if (od.beamTimer > 0) {
+            od.beamTimer = Math.max(0, od.beamTimer - dt);
+            od.beamMesh.material.opacity = (od.beamTimer / 0.095) * 0.92;
+          } else if (od.beamMesh.material.opacity > 0) {
+            od.beamMesh.material.opacity = 0;
+          }
+        }
         if (od.coreMat) {
           const hpFrac = od.hp / (od.maxHp || 35);
           od.coreMat.color.setHex(hpFrac > 0.5 ? 0x3ee8ff : (hpFrac > 0.25 ? 0xffb833 : 0xff3b55));
@@ -5632,9 +6083,12 @@
         playerModel.shieldBubble.material.opacity = 0;
       }
 
-      // Firing primary weapons (Left Click only; Space is reserved for Power-Up!)
+      // Firing Primary Bank 1 (Hold LMB) & Primary Bank 2 (Hold RMB) — can fire simultaneously!
       if (pointer.firing && p.fireCooldown <= 0) {
         firePlayerLasers();
+      }
+      if (pointer.firing2 && p.fire2Cooldown <= 0) {
+        fireSecondaryGun();
       }
 
       // Third-person chase camera / First-person cockpit camera
@@ -6467,44 +6921,69 @@
           if (tgt) {
             const aimPt = (m.targetPart && !m.targetPart.destroyed) ? m.targetPart.worldPos : tgt.pos;
             const desired = tmpV1.copy(aimPt).sub(m.pos).normalize();
-            m.dir.lerp(desired, Math.min(1, dt * 7.0)).normalize();
+            m.dir.lerp(desired, Math.min(1, dt * (m.turnRate || 7.0))).normalize();
           }
-          m.speed = Math.min(270, m.speed + 75 * dt);
+          const topSpd = m.maxSpeed || 270;
+          const accel = m.isBomb ? 28 : 75;
+          m.speed = Math.min(topSpd, m.speed + accel * dt);
           const pStep = m.speed * dt;
           m.pos.addScaledVector(m.dir, pStep);
           m.traveled = (m.traveled || 0) + pStep;
           m.mesh.position.copy(m.pos);
           m.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), m.dir);
 
-          if (m.trailAcc > 0.03) {
+          if (m.trailAcc > (m.isBomb ? 0.022 : 0.03)) {
             m.trailAcc = 0;
-            spawnSparkBurst(m.pos, 0xffaa44, 1, 8);
+            spawnSparkBurst(m.pos, m.isBomb ? 0x55f0ff : 0xffaa44, m.isBomb ? 2 : 1, m.isBomb ? 14 : 8);
           }
 
+          const applyBombSplash = (origin, directEnemyId) => {
+            if (!m.isBomb || !m.splashRadius) return;
+            const r = m.splashRadius;
+            for (let ei = state.enemies.length - 1; ei >= 0; ei--) {
+              const oe = state.enemies[ei];
+              if (!oe || oe.id === directEnemyId) continue;
+              const d = origin.distanceTo(oe.pos);
+              if (d < r + (oe.radius || 8)) {
+                const falloff = Math.max(0.28, 1 - d / (r + (oe.radius || 8)));
+                damageEnemy(oe, Math.round(m.dmg * 0.65 * falloff), oe.pos);
+              }
+            }
+            for (let ai = state.asteroids.length - 1; ai >= 0; ai--) {
+              const ast = state.asteroids[ai];
+              if (origin.distanceTo(ast.pos) < r * 0.65 + ast.radius) {
+                damageAsteroid(ast, Math.round(m.dmg * 0.55), ast.pos, true);
+              }
+            }
+            state.shake = Math.min(2.2, state.shake + 0.75);
+          };
+
           let exploded = false;
+          const hitPad = m.isBomb ? 6.5 : 4.5;
           for (const e of state.enemies) {
-            if (m.targetPart && !m.targetPart.destroyed && m.targetId === e.id && m.pos.distanceTo(m.targetPart.worldPos) < m.targetPart.radius + 4.5) {
+            if (m.targetPart && !m.targetPart.destroyed && m.targetId === e.id && m.pos.distanceTo(m.targetPart.worldPos) < m.targetPart.radius + hitPad) {
               state.shotsHit++;
               damageCorvettePart(e, m.targetPart, m.targetPartIsSub, m.dmg, m.pos);
-              spawnExplosion(m.pos, false);
+              spawnExplosion(m.pos, !!m.isBomb);
+              applyBombSplash(m.pos, e.id);
               exploded = true;
               break;
             }
             let mHitHull = false;
             if (e.type === 'corvette') {
-              if (m.pos.distanceTo(e.pos) < 90) {
+              if (m.pos.distanceTo(e.pos) < 92) {
                 const invQ = tmpQ1.copy(e.quat).invert();
                 const locM = tmpV2.copy(m.pos).sub(e.pos).applyQuaternion(invQ);
-                if (Math.abs(locM.x) < 42 && Math.abs(locM.y) < 16 && Math.abs(locM.z) < 72) mHitHull = true;
+                if (Math.abs(locM.x) < 44 && Math.abs(locM.y) < 18 && Math.abs(locM.z) < 74) mHitHull = true;
               }
-            } else if (m.pos.distanceTo(e.pos) < e.radius + 4.8) {
+            } else if (m.pos.distanceTo(e.pos) < e.radius + (m.isBomb ? 7.2 : 4.8)) {
               mHitHull = true;
             }
             if (mHitHull) {
               state.shotsHit++;
               let splashedPart = false;
               if (e.subsystems || e.turrets) {
-                let bestPart = null, bestIsSub = false, bestD = 42;
+                let bestPart = null, bestIsSub = false, bestD = m.isBomb ? 58 : 42;
                 if (e.subsystems) for (const sub of e.subsystems) {
                   if (sub.destroyed) continue;
                   const d = m.pos.distanceTo(sub.worldPos);
@@ -6521,7 +7000,8 @@
                 }
               }
               if (!splashedPart) damageEnemy(e, m.dmg, m.pos);
-              spawnExplosion(m.pos, false);
+              spawnExplosion(m.pos, !!m.isBomb);
+              applyBombSplash(m.pos, e.id);
               exploded = true;
               break;
             }
@@ -6529,10 +7009,11 @@
           if (!exploded) {
             for (let ai = state.asteroids.length - 1; ai >= 0; ai--) {
               const ast = state.asteroids[ai];
-              if (m.pos.distanceTo(ast.pos) < ast.radius + 3.2) {
+              if (m.pos.distanceTo(ast.pos) < ast.radius + (m.isBomb ? 5.0 : 3.2)) {
                 state.shotsHit++;
                 damageAsteroid(ast, m.dmg, m.pos, true);
-                spawnExplosion(m.pos, false);
+                spawnExplosion(m.pos, !!m.isBomb);
+                applyBombSplash(m.pos, null);
                 exploded = true;
                 break;
               }
@@ -6645,7 +7126,8 @@
             showBanner('HULL REPAIRED +35%', false);
           } else if (pk.kind === 'missile') {
             p.missiles = Math.min(p.maxMissiles, p.missiles + 8);
-            showBanner('FURY MISSILES +8', false);
+            p.bombs = Math.min(p.maxBombs, p.bombs + 2);
+            showBanner('ORDNANCE +8 MSL / +2 BMB', false);
           }
           sfx.playPickup();
           scene.remove(pk.mesh);
@@ -6876,8 +7358,8 @@
       hudCtx.fillStyle = shdArcColor;
       hudCtx.fillText('SHD ' + Math.round(shdRatioHud * 100) + '%', cx + arcR + 18, cy + 5);
       hudCtx.font = '10px Consolas, monospace';
-      hudCtx.fillStyle = p.missiles <= 4 ? '#ffb833' : '#9be8ad';
-      hudCtx.fillText('MSL ' + p.missiles, cx + arcR + 18, cy + 18);
+      hudCtx.fillStyle = (p.missiles <= 4 && p.bombs <= 1) ? '#ffb833' : '#9be8ad';
+      hudCtx.fillText(`MSL ${p.missiles} · BMB ${p.bombs}`, cx + arcR + 18, cy + 18);
 
       hudCtx.textAlign = 'center';
       const hullRatioHud = p.maxHull > 0 ? (p.hull / p.maxHull) : 1;
@@ -6908,7 +7390,7 @@
       hudCtx.stroke();
 
       // Optical Zoom Precision Brackets when holding Right Mouse Button
-      if (pointer.zoomActive) {
+      if (false && pointer.zoomActive) {
         const zb = Math.min(w, h) * 0.14;
         const zc = 16;
         hudCtx.save();
@@ -7437,24 +7919,59 @@
       document.getElementById('combo-val').textContent = 'x' + state.combo;
 
       const priLine = document.getElementById('primary-weapon-line');
+      const priName = document.getElementById('primary-weapon-name');
       const priStat = document.getElementById('primary-status');
+      const pri2Line = document.getElementById('primary2-weapon-line');
+      const pri2Stat = document.getElementById('primary2-status');
+      if (priName) {
+        const wpnNames = {
+          laser: 'AVENGER TWIN',
+          gatling: 'VULCAN GATLING',
+          plasma: 'PLASMA CANNON',
+          railgun: 'RAIL LANCE',
+          scatter: 'PULSE SCATTER'
+        };
+        priName.textContent = '[L·HOLD] ' + (wpnNames[p.primaryWeapon || 'laser'] || 'AVENGER TWIN');
+      }
       if (p.weaponOverheated) {
         priLine.classList.remove('overdrive');
         priLine.classList.add('overheat');
         priStat.textContent = 'HOT ' + Math.round(p.weaponEnergy) + '%';
+        if (pri2Line && pri2Stat) {
+          pri2Line.classList.remove('overdrive');
+          pri2Line.classList.add('overheat');
+          pri2Stat.textContent = 'HOT';
+        }
       } else if (p.overdriveTimer > 0) {
         priLine.classList.remove('overheat');
         priLine.classList.add('overdrive');
         priStat.textContent = 'OD ' + Math.ceil(p.overdriveTimer) + 's';
+        if (pri2Line && pri2Stat) {
+          pri2Line.classList.remove('overheat');
+          pri2Line.classList.add('overdrive');
+          pri2Stat.textContent = 'OD ' + Math.ceil(p.overdriveTimer) + 's';
+        }
       } else {
         priLine.classList.remove('overheat');
         priLine.classList.remove('overdrive');
         priStat.textContent = Math.round(p.weaponEnergy) + '%';
+        if (pri2Line && pri2Stat) {
+          pri2Line.classList.remove('overheat');
+          pri2Line.classList.remove('overdrive');
+          pri2Stat.textContent = pointer.firing2 ? 'FIRING' : 'RDY';
+        }
       }
 
       const misLine = document.getElementById('missile-weapon-line');
       document.getElementById('missile-count').textContent = p.missiles;
       misLine.classList.toggle('low', p.missiles <= 4);
+
+      const bombLine = document.getElementById('bomb-weapon-line');
+      const bombCnt = document.getElementById('bomb-count');
+      if (bombLine && bombCnt) {
+        bombCnt.textContent = p.bombs;
+        bombLine.classList.toggle('low', p.bombs <= 2);
+      }
 
       // Unified Shield Ring SVG
       const shdPct = Math.max(0, Math.min(100, Math.round((p.shield / p.maxShield) * 100)));
