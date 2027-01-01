@@ -429,39 +429,57 @@
       justify-content: center;
     }
 
-    .drone-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .drone-row-top {
+    .drone-sync-bar {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      font-size: 8.5px;
+      letter-spacing: 0.06em;
+      color: #66f2ff;
+      padding: 2px 5px;
+      border-radius: 2px;
+      background: rgba(62, 232, 255, 0.09);
+      border: 1px solid rgba(62, 232, 255, 0.24);
+    }
+
+    .drone-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 8.5px;
       color: #d8ffe6;
       letter-spacing: 0.05em;
-    }
-
-    .drone-row.empty .drone-row-top {
-      color: rgba(155, 232, 173, 0.38);
-    }
-
-    .drone-hp-track {
-      height: 4px;
-      background: rgba(57, 255, 90, 0.12);
+      padding: 2px 5px;
       border-radius: 2px;
-      overflow: hidden;
+      background: rgba(57, 255, 90, 0.08);
+      border-left: 2px solid #3ee8ff;
     }
 
-    .drone-hp-fill {
-      height: 100%;
-      background: #3ee8ff;
-      transition: width 0.12s linear;
+    .drone-row .drone-state {
+      font-size: 7.5px;
+      font-weight: 700;
+      color: #66f2ff;
+      letter-spacing: 0.07em;
     }
 
-    .drone-hp-fill.warn { background: #ffb833; }
-    .drone-hp-fill.crit { background: #ff3b55; }
+    .drone-panel.guarding .drone-row:not(.empty) {
+      background: rgba(62, 232, 255, 0.14);
+      border-left-color: #ffe866;
+    }
+
+    .drone-panel.guarding .drone-row:not(.empty) .drone-state {
+      color: #ffe866;
+    }
+
+    .drone-row.empty {
+      color: rgba(155, 232, 173, 0.36);
+      background: rgba(57, 255, 90, 0.03);
+      border-left-color: rgba(155, 232, 173, 0.18);
+    }
+
+    .drone-row.empty .drone-state {
+      color: rgba(155, 232, 173, 0.32);
+    }
 
     /* Center Status Toast */
     #banner-msg {
@@ -1476,7 +1494,7 @@
         <div class="g-slot" id="g-slot-1"><div class="g-slot-cost">65</div><div class="g-slot-name">WPN DMG+</div></div>
         <div class="g-slot" id="g-slot-2"><div class="g-slot-cost">110</div><div class="g-slot-name">ORD DMG+</div></div>
         <div class="g-slot" id="g-slot-3"><div class="g-slot-cost">165</div><div class="g-slot-name">SHD MAX+</div></div>
-        <div class="g-slot" id="g-slot-4"><div class="g-slot-cost">235</div><div class="g-slot-name">+1 DRONE</div></div>
+        <div class="g-slot" id="g-slot-4"><div class="g-slot-cost">235</div><div class="g-slot-name">+1 OPTION</div></div>
       </div>
       <div id="gradius-detail">
         <span class="gd-key" id="gd-key">SPACE</span>
@@ -1529,8 +1547,12 @@
 
           <div class="drone-panel" id="drone-panel">
             <div class="drone-panel-hdr">
-              <span id="drone-hdr-title">WINGMAN DRONES</span>
+              <span id="drone-hdr-title">OPTION DRONES</span>
               <span id="drone-hdr-count">0/2</span>
+            </div>
+            <div class="drone-sync-bar">
+              <span>L1 SYNC</span>
+              <span id="drone-perf-val">50%</span>
             </div>
             <div class="drone-list" id="drone-list"></div>
           </div>
@@ -4196,7 +4218,8 @@
         shieldRegenMult: 1.0,
         shieldDelay: 1.6,
         optionCount: 0,
-        droneMaxHp: 35,
+        dronePerf: 50,
+        sacrificeInvuln: 0,
         abMult: 1.5,
         abRefillMult: 1.0,
         upgradesTaken: 0,
@@ -4906,41 +4929,37 @@
           }
         ]
       },
-      // Slot 5: WINGMAN DRONE (deploy / armor)
+      // Slot 5: OPTION DRONE (deploy / L1 weapon performance sync)
       {
         pool: [
           {
             id: 'drone_num',
-            label: '+1 DRONE',
-            fullName: 'WINGMAN DRONE',
-            detail: (mult, rank, p) => `Deploy Wingman Drone (${state.optionDrones.length + 1} of ${p.maxDrones || 2} Active)`,
-            banner: (mk) => `WINGMAN DRONE ${mk} DEPLOYED!`,
+            label: '+1 OPTION',
+            fullName: 'OPTION DRONE',
+            detail: (mult, rank, p) => `Deploy Invincible Option Drone (${state.optionDrones.length + 1} of ${p.maxDrones || 2} Active)`,
+            banner: (mk) => `OPTION DRONE ${mk} DEPLOYED!`,
             apply: (p, mult) => {
               const maxD = p.maxDrones || 2;
               if (state.optionDrones.length < maxD) {
                 spawnOptionDrone(state.optionDrones.length);
                 p.optionCount = state.optionDrones.length;
               } else {
-                p.droneMaxHp = Math.min(180, p.droneMaxHp + Math.round(14 * mult));
-                for (const od of state.optionDrones) {
-                  od.maxHp = p.droneMaxHp;
-                  od.hp = od.maxHp;
-                }
+                p.dronePerf = Math.min(150, (p.dronePerf || 50) + Math.round(10 * mult));
               }
             }
           },
           {
-            id: 'drone_hp',
-            label: 'DRONE HP+',
-            fullName: 'DRONE ARMOR',
-            detail: (mult) => `Drone Maximum Health +${Math.round(16 * mult)} & Full Repair`,
-            banner: (mk) => `DRONE ARMOR ${mk} — HEALTH INCREASED & REPAIRED!`,
+            id: 'drone_perf',
+            label: 'DRONE PERF+',
+            fullName: 'OPTION DRONE PERFORMANCE',
+            detail: (mult, rank, p) => {
+              const inc = Math.round(10 * mult);
+              const nextPct = Math.min(150, (p.dronePerf || 50) + inc);
+              return `Option Drone Primary Weapon Sync +${inc}% (Now ${nextPct}% of Player Weapon)`;
+            },
+            banner: (mk) => `OPTION DRONE PERFORMANCE ${mk} — ${state.player.dronePerf || 50}% WEAPON SYNC!`,
             apply: (p, mult) => {
-              p.droneMaxHp = Math.min(180, p.droneMaxHp + Math.round(16 * mult));
-              for (const od of state.optionDrones) {
-                od.maxHp = p.droneMaxHp;
-                od.hp = od.maxHp;
-              }
+              p.dronePerf = Math.min(150, (p.dronePerf || 50) + Math.round(10 * mult));
             }
           }
         ]
@@ -4970,11 +4989,11 @@
           });
           if (pool.length === 0) pool = tier.pool.slice(0, 2);
         }
-        // Slot 5 (Drone): never roll DRONE HP+ at 0 drones; always roll DRONE HP+ when at ship's maxDrones cap (2 for fighters, 3 for Bomber)
+        // Slot 5 (Option Drone): never roll DRONE PERF+ at 0 drones; always roll DRONE PERF+ when at ship's maxDrones cap (2 for fighters, 3 for Bomber)
         if (idx === 4) {
           const maxD = state.player.maxDrones || 2;
           if (state.optionDrones.length === 0) {
-            pool = tier.pool.filter((item) => item.id !== 'drone_hp');
+            pool = tier.pool.filter((item) => item.id !== 'drone_perf');
           } else if (state.optionDrones.length >= maxD) {
             pool = tier.pool.filter((item) => item.id !== 'drone_num');
           }
@@ -5079,7 +5098,7 @@
         grp.add(fin);
       });
 
-      // Glowing AI optical sensor visor on nose (reflects drone HP: cyan -> amber -> red)
+      // Glowing AI optical sensor visor on nose (cyan standard, gold when 100%+ synced)
       const eye = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.48), coreMat);
       eye.position.set(0, 0.14, -0.58);
       grp.add(eye);
@@ -5107,7 +5126,6 @@
 
       grp.position.copy(state.player.pos);
       scene.add(grp);
-      const maxHp = state.player.droneMaxHp || 35;
       state.optionDrones.push({
         mesh: grp,
         coreMat,
@@ -5115,8 +5133,6 @@
         beamMesh,
         beamTimer: 0,
         slotIndex,
-        hp: maxHp,
-        maxHp,
         pos: state.player.pos.clone()
       });
     }
@@ -5866,7 +5882,7 @@
           shieldBonus: Math.max(0, pl.maxShield - prevShip.shield),
           hullRegenRate: pl.hullRegenRate || 0,
           optionCount: state.optionDrones.length,
-          droneMaxHp: pl.droneMaxHp || 35,
+          dronePerf: pl.dronePerf || 50,
           cruiseBonus: Math.max(0, pl.cruiseSpeed - prevShip.cruise),
           abRefillMult: pl.abRefillMult || 1.0,
           abMultBonus: Math.max(0, pl.abMult - (prevShip.boost / Math.max(1, prevShip.cruise))),
@@ -6216,7 +6232,8 @@
       p.shieldRegenMult = shipDef.shdRegenMult || 1.0;
       p.shieldDelay = 1.6;
       p.optionCount = 0;
-      p.droneMaxHp = 35;
+      p.dronePerf = 50;
+      p.sacrificeInvuln = 0;
       p.abMult = shipDef.boost / Math.max(1, shipDef.cruise);
       p.abRefillMult = shipDef.abRegenMult || 1.0;
       p.upgradesTaken = 0;
@@ -6245,7 +6262,7 @@
         p.maxHull = Math.min(240, shipDef.hull + (rc.hullBonus || 0));
         p.maxShield = Math.min(240, shipDef.shield + (rc.shieldBonus || 0));
         p.hullRegenRate = rc.hullRegenRate || 0;
-        p.droneMaxHp = rc.droneMaxHp || 35;
+        p.dronePerf = rc.dronePerf || 50;
         p.cruiseSpeed = Math.min(105, shipDef.cruise + (rc.cruiseBonus || 0));
         p.abRefillMult = rc.abRefillMult || 1.0;
         p.abMult = (shipDef.boost / Math.max(1, shipDef.cruise)) + (rc.abMultBonus || 0);
@@ -6603,7 +6620,7 @@
         state.shotsFired++;
       });
 
-      // Wingman Drones now fire autonomously at nearest enemies using player's single-barrel L1 weapon
+      // Option Drones now fire autonomously at nearest enemies using player's single-barrel L1 weapon
 
       // Ship-only mechanical breech recoil (camera/screen stays steady!) + wingtip muzzle flash
       const recoilKick = isRail ? 0.92 : (isScatter ? 0.62 : (isPlasma ? 0.55 : (isGatling ? 0.22 : 0.42)));
@@ -7356,6 +7373,7 @@
     function damagePlayer(dmg) {
       if (state.mode !== 'playing') return;
       const p = state.player;
+      if ((p.sacrificeInvuln || 0) > 0) return;
       const prevShield = p.shield;
       const prevHull = p.hull;
       const blowoutDelay = Math.max(5.5, p.shieldDelay * 3.4);
@@ -7381,26 +7399,6 @@
           p.shieldHitCooldown = p.shieldDelay;
           p.shieldFlash = 0.25;
         }
-      } else if (state.optionDrones.length > 0) {
-        // Wingman Drone intercepts incoming hull damage while player shield is down!
-        let guardIdx = 0;
-        for (let di = 1; di < state.optionDrones.length; di++) {
-          if (state.optionDrones[di].hp > state.optionDrones[guardIdx].hp) guardIdx = di;
-        }
-        const od = state.optionDrones[guardIdx];
-        od.hp = Math.max(0, od.hp - dmg);
-        spawnSparkBurst(od.pos, 0x3ee8ff, 10, 48);
-        spawnImpactFlash(od.pos, 0x88f4ff, 0.9, 3.6, 0.11);
-        state.shake = Math.min(1.4, state.shake + 0.35);
-        sfx.playHit(false, 'hull', 0);
-        if (od.hp <= 0) {
-          spawnExplosion(od.pos, false);
-          scene.remove(od.mesh);
-          state.optionDrones.splice(guardIdx, 1);
-          p.optionCount = state.optionDrones.length;
-          showBanner('WINGMAN DRONE DESTROYED!', true);
-        }
-        return;
       } else {
         p.hull = Math.max(0, p.hull - dmg);
         p.shieldHitCooldown = p.shieldBroken ? blowoutDelay : p.shieldDelay;
@@ -7408,13 +7406,32 @@
       if (p.hull < prevHull) {
         p.hullHitCooldown = 6.0;
       }
+
+      if (p.hull <= 0) {
+        if (state.optionDrones.length > 0) {
+          // Invincible Option Drone sacrifices itself to block the fatal blow!
+          const od = state.optionDrones.pop();
+          p.optionCount = state.optionDrones.length;
+          spawnExplosion(od.pos, false);
+          scene.remove(od.mesh);
+          spawnSparkBurst(p.pos, 0x3ee8ff, 22, 68);
+          spawnShieldCollapse(p.pos, 11.5, true);
+          p.hull = Math.max(prevHull, Math.round(p.maxHull * 0.20));
+          p.sacrificeInvuln = 1.5;
+          p.shieldFlash = 0.55;
+          state.shake = Math.min(2.8, state.shake + 1.45);
+          state.fovPunch = Math.max(state.fovPunch, 2.8);
+          sfx.playHit(false, 'shieldBreak', 0);
+          showBanner('OPTION DRONE SACRIFICED — FATAL HIT BLOCKED!', true);
+          return;
+        }
+        triggerGameOver();
+        return;
+      }
+
       if (!justBrokeShield) {
         state.shake = Math.min(2.2, state.shake + 0.65);
         sfx.playHit(true);
-      }
-
-      if (p.hull <= 0) {
-        triggerGameOver();
       }
     }
 
@@ -7733,6 +7750,9 @@
         }
       }
 
+      if (p.sacrificeInvuln > 0) {
+        p.sacrificeInvuln = Math.max(0, p.sacrificeInvuln - dt);
+      }
       if (p.shieldBreakFlash > 0) {
         p.shieldBreakFlash = Math.max(0, p.shieldBreakFlash - dt);
       }
@@ -8026,7 +8046,7 @@
         if (playerModel.muzzleLight && playerModel.muzzleLight.intensity > 0) playerModel.muzzleLight.intensity = 0;
       }
 
-      // Update Unmanned Fighter Wingman Drones in wide, sightline-clear formation (never blocking crosshair!)
+      // Update Unmanned Fighter Option Drones in wide, sightline-clear formation (never blocking crosshair!)
       const droneFormations = [
         { x: -9.0, y: -1.1, z: -1.8 },
         { x:  9.0, y: -1.1, z: -1.8 },
@@ -8060,8 +8080,7 @@
           }
         }
         if (od.coreMat) {
-          const hpFrac = od.hp / (od.maxHp || 35);
-          od.coreMat.color.setHex(hpFrac > 0.5 ? 0x3ee8ff : (hpFrac > 0.25 ? 0xffb833 : 0xff3b55));
+          od.coreMat.color.setHex((p.dronePerf || 50) >= 100 ? 0xffe866 : 0x3ee8ff);
         }
 
         // Autonomous Single-Barrel Player-L1 Fire targeting nearest living enemy!
@@ -8091,7 +8110,8 @@
             const isOverdrive = p.overdriveTimer > 0;
             const laserSpeed = isRail ? 1280 : (isGatling ? 880 : (isPlasma ? 760 : 820));
             const wpnDmgMult = isGatling ? 0.62 : (isRail ? 2.05 : (isPlasma ? 1.32 : (isScatter ? 0.90 : 1.0)));
-            const boltDmg = (isOverdrive ? 13 : 11) * wpnDmgMult * p.laserDmgMult * (0.85 + p.gse.g * 0.06) * 0.50;
+            const perfRatio = Math.max(0.25, (p.dronePerf || 50) / 100);
+            const boltDmg = (isOverdrive ? 13 : 11) * wpnDmgMult * p.laserDmgMult * (0.85 + p.gse.g * 0.06) * perfRatio;
             const boltGeo = isGatling ? gatlingGeo : (isRail ? railGeo : laserGeo);
             const boltMat = isGatling ? gatlingMat : (isRail ? railMat : (isScatter ? scatterMat : (isOverdrive || isPlasma || p.plasmaBolts ? overdriveLaserMat : playerLaserMat)));
             const droneBeamColor = isRail ? 0xe8f8ff : (isPlasma || isOverdrive || p.plasmaBolts ? 0x3ee8ff : (isGatling ? 0xffdd55 : 0x44ff88));
@@ -8127,7 +8147,7 @@
               od.beamMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), localDir);
             }
             const baseCd = isRail ? 0.46 : (isPlasma ? 0.26 : (isScatter ? 0.24 : (isGatling ? 0.14 : 0.20)));
-            od.fireCooldown = ((baseCd * 2.0) / Math.max(0.5, p.fireRateMult)) * (0.95 + Math.random() * 0.14);
+            od.fireCooldown = ((baseCd / perfRatio) / Math.max(0.5, p.fireRateMult)) * (0.95 + Math.random() * 0.14);
           }
         }
       });
@@ -9024,26 +9044,8 @@
             }
           }
         } else {
-          // Check if an orbiting Option Drone intercepts the enemy laser first!
-          for (let di = state.optionDrones.length - 1; di >= 0; di--) {
-            const od = state.optionDrones[di];
-            if (l.pos.distanceTo(od.pos) < 2.9) {
-              od.hp -= l.dmg;
-              hit = true;
-              if (od.hp <= 0) {
-                spawnExplosion(od.pos, false);
-                scene.remove(od.mesh);
-                state.optionDrones.splice(di, 1);
-                p.optionCount = state.optionDrones.length;
-                showBanner('OPTION DRONE DESTROYED!', true);
-              } else {
-                spawnSparkBurst(od.pos, 0x3ee8ff, 6, 28);
-                sfx.playHit(false);
-              }
-              break;
-            }
-          }
-          if (!hit && l.pos.distanceTo(p.pos) < 5.0) {
+          // Option Drones are invincible to enemy fire (they only sacrifice on a fatal blow to the player)
+          if (l.pos.distanceTo(p.pos) < 5.0) {
             damagePlayer(l.dmg, l.pos);
             hit = true;
           }
@@ -10377,27 +10379,29 @@
         detailBox.classList.toggle('weapon', isReady && !!showSlot.perk.isWeapon);
       }
 
-      // Bottom-right Wingman Drones status panel (alongside Shield ring)
+      // Bottom-right Option Drones status panel (alongside Shield ring)
       const dronePanel = document.getElementById('drone-panel');
       const droneHdrTitle = document.getElementById('drone-hdr-title');
       const droneHdrCount = document.getElementById('drone-hdr-count');
+      const dronePerfEl = document.getElementById('drone-perf-val');
       const droneListEl = document.getElementById('drone-list');
       if (dronePanel && droneListEl) {
         const maxD = p.maxDrones || 2;
         const aliveD = state.optionDrones.length;
         const isGuarding = p.shield <= 0 && aliveD > 0;
+        const perfPct = Math.round(p.dronePerf || 50);
         dronePanel.classList.toggle('guarding', isGuarding);
-        if (droneHdrTitle) droneHdrTitle.textContent = isGuarding ? 'DRONE GUARD' : 'WINGMAN DRONES';
+        if (droneHdrTitle) droneHdrTitle.textContent = isGuarding ? 'AEGIS STANDBY' : 'OPTION DRONES';
         if (droneHdrCount) droneHdrCount.textContent = aliveD + '/' + maxD;
+        if (dronePerfEl) dronePerfEl.textContent = perfPct + '%';
         let dHtml = '';
         for (let di = 0; di < maxD; di++) {
           const od = state.optionDrones[di];
           if (od) {
-            const pct = Math.max(0, Math.min(100, Math.round((od.hp / (od.maxHp || 35)) * 100)));
-            const cls = pct < 25 ? 'crit' : (pct < 55 ? 'warn' : '');
-            dHtml += `<div class="drone-row"><div class="drone-row-top"><span>DRONE 0${di + 1}</span><span>${pct}%</span></div><div class="drone-hp-track"><div class="drone-hp-fill ${cls}" style="width:${pct}%"></div></div></div>`;
+            const stateLbl = isGuarding ? 'AEGIS' : 'ACTIVE';
+            dHtml += `<div class="drone-row"><span>OPTION 0${di + 1}</span><span class="drone-state">${stateLbl}</span></div>`;
           } else {
-            dHtml += `<div class="drone-row empty"><div class="drone-row-top"><span>DRONE 0${di + 1}</span><span>EMPTY</span></div><div class="drone-hp-track"><div class="drone-hp-fill" style="width:0%"></div></div></div>`;
+            dHtml += `<div class="drone-row empty"><span>OPTION 0${di + 1}</span><span class="drone-state">EMPTY</span></div>`;
           }
         }
         droneListEl.innerHTML = dHtml;
